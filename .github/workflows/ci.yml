@@ -25,11 +25,11 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Set up Java 17 (for Apache Jena RIOT & ROBOT/HermiT)
+      - name: Set up Java 21 (for Apache Jena RIOT & ROBOT/HermiT)
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
 
       - name: Install Python dependencies
         run: |
