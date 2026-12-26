@@ -617,5 +617,5 @@ agentic-knowledge-reasoning-platform/
 
 ## Author & License
 
-Created and maintained by **Željko Popov** ([@neurozeljko](https://github.com/neurozeljko)).
+Created and maintained by **Željko Popov** ([@neurozeljko](https://github.com/neurozeljko-kg)).
 Released under the [MIT License](LICENSE).
