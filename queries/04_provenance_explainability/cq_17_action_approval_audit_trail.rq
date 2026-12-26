@@ -1,0 +1,18 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?action ?actionType ?impact ?initiator ?approver ?approvalTimestamp
+WHERE {
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?action a akrp:AgentAction ;
+            akrp:actionType ?actionType ;
+            akrp:monetaryImpact ?impact ;
+            prov:wasAssociatedWith ?initiator .
+    OPTIONAL {
+      ?action akrp:hasApprovalEvent ?ev .
+      ?ev akrp:performedBy ?approver ;
+          akrp:approvalTimestamp ?approvalTimestamp .
+    }
+  }
+}
+ORDER BY DESC(?impact) ?action

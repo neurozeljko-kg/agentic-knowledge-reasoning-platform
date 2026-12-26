@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+    <uri id="core-version" name="https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology/1.0.0" uri="core.ttl"/>
+    <uri id="core-iri" name="https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology" uri="core.ttl"/>
+    <uri id="metamodel-version" name="https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/metamodel/1.0.0" uri="metamodel_punning.ttl"/>
+    <uri id="metamodel-iri" name="https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/metamodel" uri="metamodel_punning.ttl"/>
+    <uri id="alignment-version" name="https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/alignment/1.0.0" uri="alignment.ttl"/>
+    <uri id="alignment-iri" name="https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/alignment" uri="alignment.ttl"/>
+</catalog>

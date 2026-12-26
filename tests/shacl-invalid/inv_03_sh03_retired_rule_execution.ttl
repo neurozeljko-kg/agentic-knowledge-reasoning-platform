@@ -1,0 +1,13 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:InvAction_UsesRetiredRule
+    a akrp:AgentAction , prov:Activity ;
+    akrp:actionType "refund"^^xsd:string ;
+    akrp:monetaryImpact "2500.00"^^xsd:decimal ;
+    akrp:actionCurrency "EUR"^^xsd:string ;
+    akrp:initiatedBy akrp:Agent_RefundCopilot ;
+    prov:wasAssociatedWith akrp:Agent_RefundCopilot ;
+    akrp:actionForTenant akrp:Tenant_Alpha ;
+    akrp:groundedByRule akrp:Policy_POL_US_001 .

@@ -1,0 +1,140 @@
+@prefix : <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/metamodel#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/metamodel#> .
+
+<https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/metamodel> rdf:type owl:Ontology ;
+                                                                                owl:versionIRI <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/metamodel/1.0.0> ;
+                                                                                owl:imports <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology/1.0.0> ;
+                                                                                dcterms:created "2026-12-23T00:00:00Z"^^xsd:dateTime ;
+                                                                                dcterms:creator "Željko Popov" ;
+                                                                                rdfs:comment "Higher-order governance catalog using OWL 2 DL punning so domain and metric classes carry stewardship, review cadence, and risk flags directly on the class IRI."@en ;
+                                                                                rdfs:label "AKRP Metamodel Module (OWL 2 Punning)"@en ;
+                                                                                owl:versionInfo "1.0.0" .
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#isHighRiskDomain
+akrp:isHighRiskDomain rdf:type owl:DatatypeProperty ;
+                      rdfs:domain akrp:GovernedConceptClass ;
+                      rdfs:range xsd:boolean ;
+                      rdfs:comment "Flags concept classes where errors carry legal, regulatory, or material financial exposure."@en ;
+                      rdfs:label "is high-risk domain"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#reviewCycleDays
+akrp:reviewCycleDays rdf:type owl:DatatypeProperty ;
+                     rdfs:domain akrp:GovernedConceptClass ;
+                     rdfs:range xsd:integer ;
+                     rdfs:comment "How often (in days) a steward must re-validate this governed concept class before its rules or metrics risk going stale."@en ;
+                     rdfs:label "review cycle (days)"@en .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ChurnRateMetric
+akrp:ChurnRateMetric rdf:type owl:Class ;
+                     rdfs:subClassOf akrp:MetricDefinition .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#GovernedConceptClass
+akrp:GovernedConceptClass rdf:type owl:Class ;
+                          rdfs:comment "Metaclass typing punned domain and metric classes that carry governance metadata. Intentionally not disjoint with KnowledgeItem because akrp:hasDataSteward has domain KnowledgeItem."@en ;
+                          rdfs:label "Governed Concept Class"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#PackagingLabellingRule
+akrp:PackagingLabellingRule rdf:type owl:Class ;
+                            rdfs:subClassOf akrp:PolicyRule .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#RefundApprovalRule
+akrp:RefundApprovalRule rdf:type owl:Class ;
+                        rdfs:subClassOf akrp:PolicyRule .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#RevenueMetric
+akrp:RevenueMetric rdf:type owl:Class ;
+                   rdfs:subClassOf akrp:MetricDefinition .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ChurnRateMetric
+akrp:ChurnRateMetric rdf:type owl:NamedIndividual ,
+                              akrp:GovernedConceptClass ;
+                     akrp:hasDataSteward akrp:Steward_Finance ;
+                     akrp:isHighRiskDomain "false"^^xsd:boolean ;
+                     akrp:reviewCycleDays 180 .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#PackagingLabellingRule
+akrp:PackagingLabellingRule rdf:type owl:NamedIndividual ,
+                                     akrp:GovernedConceptClass ;
+                            akrp:hasDataSteward akrp:Steward_Compliance ;
+                            akrp:isHighRiskDomain "true"^^xsd:boolean ;
+                            akrp:reviewCycleDays 90 .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#RefundApprovalRule
+akrp:RefundApprovalRule rdf:type owl:NamedIndividual ,
+                                 akrp:GovernedConceptClass ;
+                        akrp:hasDataSteward akrp:Steward_Finance ;
+                        akrp:isHighRiskDomain "true"^^xsd:boolean ;
+                        akrp:reviewCycleDays 60 .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#RevenueMetric
+akrp:RevenueMetric rdf:type owl:NamedIndividual ,
+                            akrp:GovernedConceptClass ;
+                   akrp:hasDataSteward akrp:Steward_Finance ;
+                   akrp:isHighRiskDomain "true"^^xsd:boolean ;
+                   akrp:reviewCycleDays 90 .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Steward_Compliance
+akrp:Steward_Compliance rdf:type owl:NamedIndividual ,
+                                 akrp:DataSteward ;
+                        rdfs:comment "Owns statutory and packaging/labelling rule reviews across jurisdictions."@en ;
+                        rdfs:label "Compliance Data Steward"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Steward_Finance
+akrp:Steward_Finance rdf:type owl:NamedIndividual ,
+                              akrp:DataSteward ;
+                     rdfs:comment "Owns canonical revenue, churn, and refund rule governance."@en ;
+                     rdfs:label "Finance Data Steward"@en .
+
+
+#################################################################
+#    Annotations
+#################################################################
+
+akrp:ChurnRateMetric rdfs:comment "Class of customer attrition KPI definitions. Punned as a GovernedConceptClass individual for lifecycle governance."@en ;
+                     rdfs:label "Churn Rate Metric"@en .
+
+
+akrp:PackagingLabellingRule rdfs:comment "Class of regulatory and tenant rules governing product packaging and labelling. Kept under PolicyRule so instances may be mandatory constraints or local conventions."@en ;
+                            rdfs:label "Packaging & Labelling Rule"@en .
+
+
+akrp:RefundApprovalRule rdfs:comment "Class of policy rules specifying refund limits and human sign-off requirements. Punned for class-level stewardship and risk tracking."@en ;
+                        rdfs:label "Refund Approval Rule"@en .
+
+
+akrp:RevenueMetric rdfs:comment "Class of governed revenue KPI definitions (e.g., MRR, Net Revenue). Also punned as a GovernedConceptClass individual to attach review cycle and risk metadata."@en ;
+                   rdfs:label "Revenue Metric"@en .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

@@ -1,0 +1,26 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT (STR(?matched) AS ?inputTerm) ?notation ?prefEn ?prefDe ?value ?unitLabel
+WHERE {
+  VALUES ?search { "mrr umsatz" "kündigungsquote" "ndr" "gm%" }
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    ?concept a skos:Concept ;
+             skos:inScheme akrp:MetricConceptScheme ;
+             skos:notation ?notation ;
+             skos:prefLabel ?prefEn , ?prefDe ;
+             (skos:prefLabel|skos:altLabel|skos:hiddenLabel) ?matched .
+    FILTER (LANG(?prefEn) = "en" && LANG(?prefDe) = "de")
+    ?metric a akrp:MetricDefinition ;
+            akrp:hasCanonicalConcept ?concept ;
+            akrp:hasLifecycleStatus akrp:Status_Active .
+    ?obs a akrp:MetricObservation ;
+         akrp:observesMetric ?metric ;
+         akrp:numericValue ?value ;
+         akrp:hasUnit ?unit .
+    ?unit rdfs:label ?unitLabel .
+  }
+  FILTER (LCASE(STR(?matched)) = LCASE(STR(?search)))
+}
+ORDER BY ?notation

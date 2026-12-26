@@ -1,0 +1,27 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT ?ruleId ?status ?validFrom ?label
+WHERE {
+  BIND("2026-12-25"^^xsd:date AS ?asOf)
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    akrp:Jurisdiction_UK skos:broader* ?jur .
+  }
+  VALUES ?g {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+  }
+  GRAPH ?g {
+    ?rule akrp:ruleId ?ruleId ;
+          rdfs:label ?label ;
+          akrp:appliesToJurisdiction ?jur ;
+          akrp:appliesToWorkflow akrp:Workflow_RefundApproval ;
+          akrp:hasLifecycleStatus ?status ;
+          akrp:validFrom ?validFrom .
+    OPTIONAL { ?rule akrp:validTo ?validTo . }
+  }
+  FILTER (?status = akrp:Status_Active && ?validFrom <= ?asOf && (!BOUND(?validTo) || ?validTo >= ?asOf))
+}
+ORDER BY ?ruleId

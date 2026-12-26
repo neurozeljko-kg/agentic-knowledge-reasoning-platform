@@ -1,0 +1,9 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:InvPolicy_NoStewardNoCreator
+    a akrp:AdvisoryGuideline ;
+    akrp:versionString "1.0.0"^^xsd:string ;
+    akrp:hasLifecycleStatus akrp:Status_Active ;
+    akrp:validFrom "2026-10-01"^^xsd:date ;
+    akrp:recordedAt "2026-10-01T09:00:00Z"^^xsd:dateTime .

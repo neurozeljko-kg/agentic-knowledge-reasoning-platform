@@ -1,0 +1,23 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:ValMetric_LegacyValid
+    a akrp:MetricDefinition ;
+    akrp:versionString "1.0.0"^^xsd:string ;
+    akrp:expectedUnit akrp:Unit_USD ;
+    akrp:hasLifecycleStatus akrp:Status_Retired ;
+    akrp:hasDataSteward akrp:Steward_Finance ;
+    dcterms:creator akrp:Creator_FinControls ;
+    akrp:validFrom "2023-01-01"^^xsd:date ;
+    akrp:validTo "2025-12-31"^^xsd:date ;
+    akrp:recordedAt "2023-01-02T08:00:00Z"^^xsd:dateTime ;
+    akrp:retiredAt "2025-12-31T23:59:59Z"^^xsd:dateTime .
+
+akrp:ValObs_CAC_Valid
+    a akrp:MetricObservation ;
+    akrp:observesMetric akrp:Metric_CAC ;
+    akrp:hasUnit akrp:Unit_EUR ;
+    akrp:numericValue "1390.00"^^xsd:decimal ;
+    akrp:periodStart "2026-10-01"^^xsd:date ;
+    akrp:periodEnd "2026-12-31"^^xsd:date .

@@ -1,0 +1,19 @@
+# Expected: 0 rows on a validated store.
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?claim
+WHERE {
+  VALUES ?g {
+    <urn:akrp:graph:tenant:alpha:v1.2>
+    <urn:akrp:graph:tenant:beta:v1.0>
+  }
+  GRAPH ?g {
+    ?claim a ?t .
+    FILTER (?t IN (akrp:VerifiedAgentClaim, akrp:UnverifiedAgentClaim))
+    FILTER (
+      NOT EXISTS { ?claim prov:wasDerivedFrom ?ev . } ||
+      NOT EXISTS { ?claim prov:generatedAtTime ?ts . }
+    )
+  }
+}

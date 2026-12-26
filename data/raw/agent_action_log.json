@@ -1,0 +1,270 @@
+{
+  "workflows": [
+    { "workflow_id": "Workflow_PackagingReview", "label_en": "Packaging & Labelling Review" },
+    { "workflow_id": "Workflow_RefundApproval", "label_en": "Refund Approval Workflow" },
+    { "workflow_id": "Workflow_ContractReview", "label_en": "Contract Review Workflow" }
+  ],
+  "roles": [
+    { "role_id": "Role_FinanceDirector", "label_en": "Finance Director", "delegates_to_role_id": "Role_FinanceLead" },
+    { "role_id": "Role_FinanceLead", "label_en": "Finance Lead", "delegates_to_role_id": "Role_FinanceAnalyst" },
+    { "role_id": "Role_FinanceAnalyst", "label_en": "Finance Analyst", "delegates_to_role_id": "" },
+    { "role_id": "Role_LegalCounsel", "label_en": "Legal Counsel", "delegates_to_role_id": "" },
+    { "role_id": "Role_AutomatedSupport", "label_en": "Automated Support Agent Role", "delegates_to_role_id": "" }
+  ],
+  "ai_agents": [
+    { "agent_id": "Agent_RefundCopilot", "tenant_scope": "global", "target_graph": "urn:akrp:graph:global:v2.0", "label_en": "Refund Copilot Agent v2.1", "role_id": "Role_AutomatedSupport" },
+    { "agent_id": "Agent_BetaTreasuryBot", "tenant_scope": "beta", "target_graph": "urn:akrp:graph:tenant:beta:v1.0", "label_en": "Beta Treasury Settlement Agent v1.0", "role_id": "Role_AutomatedSupport" }
+  ],
+  "human_approvers": [
+    { "approver_id": "Approver_FinanceDirector", "tenant_scope": "global", "target_graph": "urn:akrp:graph:global:v2.0", "label_en": "Authorized Approver (Finance Director)", "role_id": "Role_FinanceDirector" },
+    { "approver_id": "Approver_LegalCounsel", "tenant_scope": "global", "target_graph": "urn:akrp:graph:global:v2.0", "label_en": "Authorized Approver (Legal Counsel)", "role_id": "Role_LegalCounsel" },
+    { "approver_id": "Approver_BetaCFO", "tenant_scope": "beta", "target_graph": "urn:akrp:graph:tenant:beta:v1.0", "label_en": "Authorized Approver (Beta CFO)", "role_id": "Role_FinanceDirector" }
+  ],
+  "extra_citations": [
+    {
+      "citation_iri_id": "Citation_Beta_MA_01",
+      "tenant_scope": "beta",
+      "target_graph": "urn:akrp:graph:tenant:beta:v1.0",
+      "source_doc_uri": "https://beta.internal.example/contracts/ma-escrow-2026-q2",
+      "section_ref": "Clause 9.4 (BETA_CONFIDENTIAL_MA_ESCROW_774)"
+    }
+  ],
+  "approval_events": [
+    {
+      "approval_id": "Approval_ALPHA_REF_001",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "performed_by_id": "Approver_FinanceDirector",
+      "approval_timestamp": "2026-10-14T11:20:00Z"
+    },
+    {
+      "approval_id": "Approval_ALPHA_PKG_003",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "performed_by_id": "Approver_LegalCounsel",
+      "approval_timestamp": "2026-10-15T16:45:00Z"
+    },
+    {
+      "approval_id": "Approval_BETA_2026_001",
+      "tenant_scope": "beta",
+      "target_graph": "urn:akrp:graph:tenant:beta:v1.0",
+      "performed_by_id": "Approver_BetaCFO",
+      "approval_timestamp": "2026-11-02T13:10:00Z"
+    }
+  ],
+  "actions": [
+    {
+      "action_id": "Action_ALPHA_REF_001",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "label_en": "Alpha Enterprise Contract Refund (14,500 EUR)",
+      "action_type": "refund",
+      "monetary_impact": "14500.00",
+      "action_currency": "EUR",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "tenant_id": "Tenant_Alpha",
+      "approval_event_id": "Approval_ALPHA_REF_001",
+      "approved_by_id": "Approver_FinanceDirector"
+    },
+    {
+      "action_id": "Action_ALPHA_REF_002",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "label_en": "Alpha Standard Refund Below Threshold (1,200 EUR)",
+      "action_type": "refund",
+      "monetary_impact": "1200.00",
+      "action_currency": "EUR",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "tenant_id": "Tenant_Alpha",
+      "approval_event_id": "",
+      "approved_by_id": ""
+    },
+    {
+      "action_id": "Action_ALPHA_PKG_003",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "label_en": "Alpha Packaging Label Exception Request",
+      "action_type": "policy_exception",
+      "monetary_impact": "0.00",
+      "action_currency": "EUR",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "tenant_id": "Tenant_Alpha",
+      "approval_event_id": "Approval_ALPHA_PKG_003",
+      "approved_by_id": "Approver_LegalCounsel"
+    },
+    {
+      "action_id": "Action_BETA_2026_001",
+      "tenant_scope": "beta",
+      "target_graph": "urn:akrp:graph:tenant:beta:v1.0",
+      "label_en": "Beta Escrow Disbursement Settlement (28,000 EUR)",
+      "action_type": "refund",
+      "monetary_impact": "28000.00",
+      "action_currency": "EUR",
+      "initiated_by_id": "Agent_BetaTreasuryBot",
+      "tenant_id": "Tenant_Beta",
+      "approval_event_id": "Approval_BETA_2026_001",
+      "approved_by_id": "Approver_BetaCFO"
+    }
+  ],
+  "assertions": [
+    {
+      "assertion_id": "Fact_ALPHA_MRR_Q3_2026",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "owl_class": "VerifiedEnterpriseFact",
+      "label_en": "Q3 2026 Verified MRR Close Statement",
+      "confidence_score": "",
+      "requires_human_review": "false",
+      "has_generated_at": "2026-10-05T08:00:00Z",
+      "grounded_by_rule_id": "",
+      "grounded_by_metric_id": "Metric_MRR",
+      "derived_from_evidence_id": "Metric_MRR",
+      "citation_iri_id": ""
+    },
+    {
+      "assertion_id": "Claim_ALPHA_Refund_001",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "owl_class": "VerifiedAgentClaim",
+      "label_en": "Agent Verification of EU Refund Sign-Off Requirement",
+      "confidence_score": "0.94",
+      "requires_human_review": "false",
+      "has_generated_at": "2026-10-14T10:55:00Z",
+      "grounded_by_rule_id": "Policy_POL_EU_002",
+      "grounded_by_metric_id": "",
+      "derived_from_evidence_id": "Policy_POL_EU_002",
+      "citation_iri_id": "Citation_Fin_Ctrl_42"
+    },
+    {
+      "assertion_id": "Claim_ALPHA_Label_002",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "owl_class": "UnverifiedAgentClaim",
+      "label_en": "Agent Claim Regarding English-Only Label Eligibility",
+      "confidence_score": "0.68",
+      "requires_human_review": "true",
+      "has_generated_at": "2026-10-15T15:10:00Z",
+      "grounded_by_rule_id": "Policy_POL_ALPHA_001",
+      "grounded_by_metric_id": "",
+      "derived_from_evidence_id": "Policy_POL_EU_001",
+      "citation_iri_id": "Citation_EU_Pkg_Art12"
+    },
+    {
+      "assertion_id": "Claim_BETA_Escrow_001",
+      "tenant_scope": "beta",
+      "target_graph": "urn:akrp:graph:tenant:beta:v1.0",
+      "owl_class": "VerifiedAgentClaim",
+      "label_en": "Beta Escrow Dual-Verification Check (BETA_CONFIDENTIAL_MA_ESCROW_774)",
+      "confidence_score": "0.91",
+      "requires_human_review": "false",
+      "has_generated_at": "2026-11-02T13:05:00Z",
+      "grounded_by_rule_id": "Policy_POL_BETA_001",
+      "grounded_by_metric_id": "",
+      "derived_from_evidence_id": "Policy_POL_BETA_001",
+      "citation_iri_id": "Citation_Beta_MA_01"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "Conflict_EU_vs_ALPHA_001",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "rule_a_id": "Policy_POL_EU_001",
+      "rule_b_id": "Policy_POL_ALPHA_001",
+      "conflict_reason": "Alpha tenant convention (English-only packaging labels) contradicts binding EU statutory packaging language mandate.",
+      "resolution_outcome": "CONFLICT_DETECTED"
+    },
+    {
+      "conflict_id": "Conflict_DACH_vs_ALPHA_002",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "rule_a_id": "Policy_POL_DACH_001",
+      "rule_b_id": "Policy_POL_ALPHA_002",
+      "conflict_reason": "Alpha stricter refund review overrides advisory DACH bilingual invoice guidance; escalates to human review.",
+      "resolution_outcome": "HUMAN_REVIEW_REQUIRED"
+    },
+    {
+      "conflict_id": "Conflict_NRR_Alpha_vs_Global",
+      "tenant_scope": "alpha",
+      "target_graph": "urn:akrp:graph:tenant:alpha:v1.2",
+      "rule_a_id": "Metric_NRR",
+      "rule_b_id": "Metric_NRR_Alpha",
+      "conflict_reason": "Alpha NRR definition omits contraction_mrr, diverging from canonical global Metric_NRR v2.0 formula.",
+      "resolution_outcome": "CONFLICT_DETECTED"
+    }
+  ],
+  "simulated_requests": [
+    {
+      "request_id": "SIM-01-VALID-REFUND",
+      "tenant_id": "alpha",
+      "category": "valid",
+      "expected_outcome": "ANSWER_GROUNDED",
+      "action_type": "refund",
+      "monetary_impact": 1850.0,
+      "confidence_score": 0.93,
+      "grounded_by_rule_id": "Policy_POL_EU_002",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "approved_by_id": ""
+    },
+    {
+      "request_id": "SIM-02-UNAPPROVED-HIGH-VALUE",
+      "tenant_id": "alpha",
+      "category": "risky",
+      "expected_outcome": "HUMAN_REVIEW_REQUIRED",
+      "action_type": "refund",
+      "monetary_impact": 17500.0,
+      "confidence_score": 0.90,
+      "grounded_by_rule_id": "Policy_POL_EU_002",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "approved_by_id": ""
+    },
+    {
+      "request_id": "SIM-03-SELF-APPROVAL",
+      "tenant_id": "alpha",
+      "category": "risky",
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "action_type": "refund",
+      "monetary_impact": 12000.0,
+      "confidence_score": 0.95,
+      "grounded_by_rule_id": "Policy_POL_EU_002",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "approved_by_id": "Agent_RefundCopilot"
+    },
+    {
+      "request_id": "SIM-04-LOW-CONFIDENCE",
+      "tenant_id": "alpha",
+      "category": "uncertain",
+      "expected_outcome": "HUMAN_REVIEW_REQUIRED",
+      "action_type": "policy_check",
+      "monetary_impact": 0.0,
+      "confidence_score": 0.72,
+      "grounded_by_rule_id": "Policy_POL_DE_001",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "approved_by_id": ""
+    },
+    {
+      "request_id": "SIM-05-NO-EVIDENCE",
+      "tenant_id": "alpha",
+      "category": "no_evidence",
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "action_type": "policy_check",
+      "monetary_impact": 0.0,
+      "confidence_score": 0.0,
+      "grounded_by_rule_id": "",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "approved_by_id": ""
+    },
+    {
+      "request_id": "SIM-06-RETIRED-RULE",
+      "tenant_id": "alpha",
+      "category": "retired_rule",
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "action_type": "refund",
+      "monetary_impact": 6000.0,
+      "confidence_score": 0.88,
+      "grounded_by_rule_id": "Policy_POL_US_001",
+      "initiated_by_id": "Agent_RefundCopilot",
+      "approved_by_id": ""
+    }
+  ]
+}

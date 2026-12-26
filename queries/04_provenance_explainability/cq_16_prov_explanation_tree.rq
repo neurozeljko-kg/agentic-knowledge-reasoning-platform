@@ -1,0 +1,22 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?assertion ?assertionType ?generatedAt ?evidence ?evidenceVersion ?creator
+WHERE {
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?assertion a ?assertionType ;
+               prov:wasDerivedFrom ?evidence ;
+               prov:generatedAtTime ?generatedAt .
+    FILTER (?assertionType IN (akrp:VerifiedEnterpriseFact, akrp:VerifiedAgentClaim, akrp:UnverifiedAgentClaim))
+  }
+  VALUES ?eg {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+  }
+  GRAPH ?eg {
+    ?evidence akrp:versionString ?evidenceVersion ;
+              dcterms:creator ?creator .
+  }
+}
+ORDER BY ?assertion

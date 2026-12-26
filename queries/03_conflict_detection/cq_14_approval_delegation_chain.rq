@@ -1,0 +1,13 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?approver ?approverLabel ?effectiveRole ?roleLabel
+WHERE {
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    ?approver a akrp:AuthorizedApprover ;
+              rdfs:label ?approverLabel ;
+              akrp:actsUnderRole/akrp:delegatesAuthorityTo* ?effectiveRole .
+    ?effectiveRole rdfs:label ?roleLabel .
+  }
+}
+ORDER BY ?approver ?effectiveRole

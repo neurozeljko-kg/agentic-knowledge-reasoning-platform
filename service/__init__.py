@@ -1,0 +1,1 @@
+"""AKRP service layer: schemas, tenant-scoped SPARQL client, DMN engine, readiness gate, FastAPI, and MCP."""

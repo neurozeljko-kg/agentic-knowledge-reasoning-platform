@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             id="Definitions_AKRP_Escalation"
+             name="AKRP Escalation Policy"
+             namespace="https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/dmn">
+  <decision id="Decision_EscalationPolicy" name="AKRP Agent Escalation Policy">
+    <decisionTable id="DecisionTable_Escalation" hitPolicy="FIRST" outputLabel="decisionOutcome">
+      <input id="Input_tenantIsolationOk" label="tenantIsolationOk">
+        <inputExpression id="InputExpr_tenantIsolationOk" typeRef="boolean">
+          <text>tenantIsolationOk</text>
+        </inputExpression>
+      </input>
+      <input id="Input_hasDeonticConflict" label="hasDeonticConflict">
+        <inputExpression id="InputExpr_hasDeonticConflict" typeRef="boolean">
+          <text>hasDeonticConflict</text>
+        </inputExpression>
+      </input>
+      <input id="Input_evidenceCount" label="evidenceCount">
+        <inputExpression id="InputExpr_evidenceCount" typeRef="integer">
+          <text>evidenceCount</text>
+        </inputExpression>
+      </input>
+      <input id="Input_minConfidence" label="minConfidence">
+        <inputExpression id="InputExpr_minConfidence" typeRef="number">
+          <text>minConfidence</text>
+        </inputExpression>
+      </input>
+      <input id="Input_ruleRank" label="ruleRank">
+        <inputExpression id="InputExpr_ruleRank" typeRef="string">
+          <text>ruleRank</text>
+        </inputExpression>
+      </input>
+
+      <output id="Output_decisionOutcome" name="decisionOutcome" typeRef="string">
+        <outputValues id="OutputValues_decisionOutcome">
+          <text>"BLOCK_SECURITY_VIOLATION","CONFLICT_DETECTED","INSUFFICIENT_EVIDENCE","HUMAN_REVIEW_REQUIRED","ANSWER_GROUNDED"</text>
+        </outputValues>
+      </output>
+
+      <!-- Priority 1: Security breach / cross-tenant isolation failure -->
+      <rule id="Rule_1_BlockSecurityViolation">
+        <description>Block immediately if tenant isolation check fails.</description>
+        <inputEntry id="R1_C1"><text>false</text></inputEntry>
+        <inputEntry id="R1_C2"><text></text></inputEntry>
+        <inputEntry id="R1_C3"><text></text></inputEntry>
+        <inputEntry id="R1_C4"><text></text></inputEntry>
+        <inputEntry id="R1_C5"><text></text></inputEntry>
+        <outputEntry id="R1_O1"><text>"BLOCK_SECURITY_VIOLATION"</text></outputEntry>
+      </rule>
+
+      <!-- Priority 2: Deontic conflict involving a MandatoryConstraint -->
+      <rule id="Rule_2_MandatoryConflict">
+        <description>Mandatory constraint override conflict requires hard conflict outcome.</description>
+        <inputEntry id="R2_C1"><text>true</text></inputEntry>
+        <inputEntry id="R2_C2"><text>true</text></inputEntry>
+        <inputEntry id="R2_C3"><text></text></inputEntry>
+        <inputEntry id="R2_C4"><text></text></inputEntry>
+        <inputEntry id="R2_C5"><text>"Mandatory"</text></inputEntry>
+        <outputEntry id="R2_O1"><text>"CONFLICT_DETECTED"</text></outputEntry>
+      </rule>
+
+      <!-- Priority 3: No active evidence found -->
+      <rule id="Rule_3_InsufficientEvidence">
+        <description>Abstain when zero supporting active evidence items exist.</description>
+        <inputEntry id="R3_C1"><text>true</text></inputEntry>
+        <inputEntry id="R3_C2"><text>false</text></inputEntry>
+        <inputEntry id="R3_C3"><text>0</text></inputEntry>
+        <inputEntry id="R3_C4"><text></text></inputEntry>
+        <inputEntry id="R3_C5"><text></text></inputEntry>
+        <outputEntry id="R3_O1"><text>"INSUFFICIENT_EVIDENCE"</text></outputEntry>
+      </rule>
+
+      <!-- Priority 4: Low confidence (< 0.85) escalates to human review -->
+      <rule id="Rule_4_LowConfidenceReview">
+        <description>Escalate to human review when minimum confidence is below 0.85.</description>
+        <inputEntry id="R4_C1"><text>true</text></inputEntry>
+        <inputEntry id="R4_C2"><text>false</text></inputEntry>
+        <inputEntry id="R4_C3"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="R4_C4"><text>&lt; 0.85</text></inputEntry>
+        <inputEntry id="R4_C5"><text></text></inputEntry>
+        <outputEntry id="R4_O1"><text>"HUMAN_REVIEW_REQUIRED"</text></outputEntry>
+      </rule>
+
+      <!-- Priority 5: Advisory conflict with sufficient confidence escalates to human review -->
+      <rule id="Rule_5_AdvisoryConflictReview">
+        <description>Advisory guideline conflict escalates for human judgment rather than hard block.</description>
+        <inputEntry id="R5_C1"><text>true</text></inputEntry>
+        <inputEntry id="R5_C2"><text>true</text></inputEntry>
+        <inputEntry id="R5_C3"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="R5_C4"><text>&gt;= 0.85</text></inputEntry>
+        <inputEntry id="R5_C5"><text>"Advisory"</text></inputEntry>
+        <outputEntry id="R5_O1"><text>"HUMAN_REVIEW_REQUIRED"</text></outputEntry>
+      </rule>
+
+      <!-- Priority 6: Isolated, conflict-free, grounded answer -->
+      <rule id="Rule_6_AnswerGrounded">
+        <description>Allow grounded answer when isolation holds, no conflict exists, and confidence >= 0.85.</description>
+        <inputEntry id="R6_C1"><text>true</text></inputEntry>
+        <inputEntry id="R6_C2"><text>false</text></inputEntry>
+        <inputEntry id="R6_C3"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="R6_C4"><text>&gt;= 0.85</text></inputEntry>
+        <inputEntry id="R6_C5"><text></text></inputEntry>
+        <outputEntry id="R6_O1"><text>"ANSWER_GROUNDED"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

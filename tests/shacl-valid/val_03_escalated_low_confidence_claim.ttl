@@ -1,0 +1,14 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:ValClaim_EscalatedLowConf
+    a akrp:UnverifiedAgentClaim , prov:Entity ;
+    akrp:confidenceScore "0.78"^^xsd:decimal ;
+    akrp:requiresHumanReview "true"^^xsd:boolean ;
+    akrp:hasGeneratedAt "2026-12-20T12:00:00Z"^^xsd:dateTime ;
+    prov:generatedAtTime "2026-12-20T12:00:00Z"^^xsd:dateTime ;
+    akrp:groundedByRule akrp:Policy_POL_DE_001 ;
+    akrp:derivedFromEvidence akrp:Policy_POL_DE_001 ;
+    prov:wasDerivedFrom akrp:Policy_POL_DE_001 ;
+    akrp:hasCitation akrp:Citation_DE_HGB_257 .

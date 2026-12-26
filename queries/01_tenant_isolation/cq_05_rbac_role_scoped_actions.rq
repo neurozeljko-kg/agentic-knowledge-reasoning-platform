@@ -1,0 +1,21 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?actionId ?impact ?currency ?approverLabel ?roleLabel
+WHERE {
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?actionId a akrp:AgentAction ;
+              akrp:actionForTenant akrp:Tenant_Alpha ;
+              akrp:monetaryImpact ?impact ;
+              akrp:actionCurrency ?currency .
+    OPTIONAL {
+      ?actionId akrp:hasApprovalEvent/akrp:performedBy ?approver .
+      GRAPH <urn:akrp:graph:global:v2.0> {
+        ?approver rdfs:label ?approverLabel ;
+                  akrp:actsUnderRole ?role .
+        ?role rdfs:label ?roleLabel .
+      }
+    }
+  }
+}
+ORDER BY DESC(?impact) ?actionId

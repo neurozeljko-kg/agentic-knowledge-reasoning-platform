@@ -1,0 +1,19 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?graph ?ruleId ?ruleType ?label ?status
+WHERE {
+  VALUES ?graph {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+  }
+  GRAPH ?graph {
+    ?rule a ?ruleType ;
+          akrp:ruleId ?ruleId ;
+          rdfs:label ?label ;
+          akrp:hasLifecycleStatus ?status .
+    FILTER (?ruleType IN (akrp:MandatoryConstraint, akrp:AdvisoryGuideline, akrp:TenantConvention))
+    FILTER (?status = akrp:Status_Active)
+  }
+}
+ORDER BY ?graph ?ruleId

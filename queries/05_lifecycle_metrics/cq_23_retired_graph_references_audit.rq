@@ -1,0 +1,19 @@
+# Expected: 0 rows (no active rule, claim, or action references anything in retired:v1.0).
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+
+SELECT ?graph ?activeNode ?pred ?retiredTarget
+WHERE {
+  VALUES ?graph {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+    <urn:akrp:graph:tenant:beta:v1.0>
+  }
+  GRAPH ?graph {
+    ?activeNode ?pred ?retiredTarget .
+    FILTER (isIRI(?retiredTarget))
+    FILTER (?pred IN (akrp:groundedByRule, akrp:groundedByMetric, akrp:derivedFromEvidence, akrp:observesMetric))
+  }
+  GRAPH <urn:akrp:graph:retired:v1.0> {
+    ?retiredTarget akrp:hasLifecycleStatus akrp:Status_Retired .
+  }
+}

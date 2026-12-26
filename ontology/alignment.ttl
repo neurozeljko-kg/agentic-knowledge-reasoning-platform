@@ -1,0 +1,244 @@
+@prefix : <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/alignment#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/alignment#> .
+
+<https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/alignment> rdf:type owl:Ontology ;
+                                                                                owl:versionIRI <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/alignment/1.0.0> ;
+                                                                                owl:imports <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology/1.0.0> ;
+                                                                                dcterms:created "2026-12-22T00:00:00Z"^^xsd:dateTime ;
+                                                                                dcterms:creator "Željko Popov" ;
+                                                                                rdfs:comment "Offline-safe MIREOT stubs linking core AKRP terms to gist, PROV-O, SKOS, and Dublin Core Terms. Kept separate from core.ttl so external vocabularies stay swappable."@en ;
+                                                                                rdfs:label "AKRP Alignment Module (gist, PROV-O, SKOS, DCT)"@en ;
+                                                                                owl:versionInfo "1.0.0" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://purl.org/dc/terms/created
+dcterms:created rdf:type owl:AnnotationProperty ;
+                rdfs:isDefinedBy dcterms: .
+
+
+###  http://purl.org/dc/terms/creator
+dcterms:creator rdf:type owl:AnnotationProperty ;
+                rdfs:isDefinedBy dcterms: .
+
+
+###  http://purl.org/dc/terms/description
+dcterms:description rdf:type owl:AnnotationProperty ;
+                    rdfs:isDefinedBy dcterms: .
+
+
+###  http://purl.org/dc/terms/issued
+dcterms:issued rdf:type owl:AnnotationProperty ;
+               rdfs:isDefinedBy dcterms: .
+
+
+###  http://purl.org/dc/terms/license
+dcterms:license rdf:type owl:AnnotationProperty ;
+                rdfs:isDefinedBy dcterms: .
+
+
+###  http://purl.org/dc/terms/modified
+dcterms:modified rdf:type owl:AnnotationProperty ;
+                 rdfs:isDefinedBy dcterms: .
+
+
+###  http://purl.org/dc/terms/source
+dcterms:source rdf:type owl:AnnotationProperty ;
+               rdfs:isDefinedBy dcterms: .
+
+
+###  http://purl.org/dc/terms/title
+dcterms:title rdf:type owl:AnnotationProperty ;
+              rdfs:isDefinedBy dcterms: .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.w3.org/ns/prov#wasAssociatedWith
+prov:wasAssociatedWith rdf:type owl:ObjectProperty ;
+                       rdfs:domain prov:Activity ;
+                       rdfs:range prov:Agent ;
+                       rdfs:isDefinedBy prov: .
+
+
+###  http://www.w3.org/ns/prov#wasDerivedFrom
+prov:wasDerivedFrom rdf:type owl:ObjectProperty ;
+                    rdfs:domain prov:Entity ;
+                    rdfs:range prov:Entity ;
+                    rdfs:isDefinedBy prov: .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#derivedFromEvidence
+akrp:derivedFromEvidence rdfs:subPropertyOf prov:wasDerivedFrom .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#initiatedBy
+akrp:initiatedBy rdfs:subPropertyOf prov:wasAssociatedWith .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#performedBy
+akrp:performedBy rdfs:subPropertyOf prov:wasAssociatedWith .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.w3.org/ns/prov#generatedAtTime
+prov:generatedAtTime rdf:type owl:DatatypeProperty ;
+                     rdfs:domain prov:Entity ;
+                     rdfs:range xsd:dateTime ;
+                     rdfs:isDefinedBy prov: .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasGeneratedAt
+akrp:hasGeneratedAt rdfs:subPropertyOf prov:generatedAtTime .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#Concept
+skos:Concept rdf:type owl:Class ;
+             rdfs:isDefinedBy skos: .
+
+
+###  http://www.w3.org/ns/prov#Activity
+prov:Activity rdf:type owl:Class ;
+              rdfs:isDefinedBy prov: .
+
+
+###  http://www.w3.org/ns/prov#Agent
+prov:Agent rdf:type owl:Class ;
+           rdfs:isDefinedBy prov: .
+
+
+###  http://www.w3.org/ns/prov#Entity
+prov:Entity rdf:type owl:Class ;
+            rdfs:isDefinedBy prov: .
+
+
+###  http://www.w3.org/ns/prov#Person
+prov:Person rdf:type owl:Class ;
+            rdfs:subClassOf prov:Agent ;
+            rdfs:isDefinedBy prov: .
+
+
+###  http://www.w3.org/ns/prov#SoftwareAgent
+prov:SoftwareAgent rdf:type owl:Class ;
+                   rdfs:subClassOf prov:Agent ;
+                   rdfs:isDefinedBy prov: .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#AIAgent
+akrp:AIAgent rdfs:subClassOf prov:SoftwareAgent .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Actor
+akrp:Actor rdfs:subClassOf prov:Agent .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#AgentAction
+akrp:AgentAction rdfs:subClassOf prov:Activity ,
+                                 gist:Event .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ApprovalEvent
+akrp:ApprovalEvent rdfs:subClassOf prov:Activity ,
+                                   gist:Event .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Assertion
+akrp:Assertion rdfs:subClassOf prov:Entity .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#CitationSpan
+akrp:CitationSpan rdfs:subClassOf prov:Entity .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ConflictRecord
+akrp:ConflictRecord rdfs:subClassOf prov:Entity .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#HumanAgent
+akrp:HumanAgent rdfs:subClassOf prov:Person .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction
+akrp:Jurisdiction rdfs:subClassOf skos:Concept ,
+                                  gist:Category .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#KnowledgeItem
+akrp:KnowledgeItem rdfs:subClassOf prov:Entity ,
+                                   gist:Specification .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#LifecycleStatus
+akrp:LifecycleStatus rdfs:subClassOf skos:Concept ,
+                                     gist:Category .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#MetricObservation
+akrp:MetricObservation rdfs:subClassOf prov:Entity ,
+                                       gist:Magnitude .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Tenant
+akrp:Tenant rdfs:subClassOf gist:Organization .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#UnitOfMeasure
+akrp:UnitOfMeasure rdfs:subClassOf gist:UnitOfMeasure .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#WorkflowContext
+akrp:WorkflowContext rdfs:subClassOf gist:Category .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/Category
+gist:Category rdf:type owl:Class ;
+              rdfs:isDefinedBy gist: .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/Event
+gist:Event rdf:type owl:Class ;
+           rdfs:isDefinedBy gist: .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/Magnitude
+gist:Magnitude rdf:type owl:Class ;
+               rdfs:isDefinedBy gist: .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/Organization
+gist:Organization rdf:type owl:Class ;
+                  rdfs:isDefinedBy gist: .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/Specification
+gist:Specification rdf:type owl:Class ;
+                   rdfs:isDefinedBy gist: .
+
+
+###  https://w3id.org/semanticarts/ns/ontology/gist/UnitOfMeasure
+gist:UnitOfMeasure rdf:type owl:Class ;
+                   rdfs:isDefinedBy gist: .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

@@ -1,0 +1,30 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT ?ruleId ?ruleType ?jurCode ?label ?validFrom
+WHERE {
+  BIND("2026-10-15"^^xsd:date AS ?asOf)
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    akrp:Jurisdiction_DE skos:broader* ?jur .
+    ?jur skos:notation ?jurCode .
+  }
+  VALUES ?g {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+  }
+  GRAPH ?g {
+    ?rule a ?ruleType ;
+          akrp:ruleId ?ruleId ;
+          rdfs:label ?label ;
+          akrp:appliesToJurisdiction ?jur ;
+          akrp:appliesToWorkflow akrp:Workflow_PackagingReview ;
+          akrp:hasLifecycleStatus akrp:Status_Active ;
+          akrp:validFrom ?validFrom .
+    OPTIONAL { ?rule akrp:validTo ?validTo . }
+    FILTER (?ruleType IN (akrp:MandatoryConstraint, akrp:AdvisoryGuideline, akrp:TenantConvention))
+  }
+  FILTER (?validFrom <= ?asOf && (!BOUND(?validTo) || ?validTo >= ?asOf))
+}
+ORDER BY ?ruleId

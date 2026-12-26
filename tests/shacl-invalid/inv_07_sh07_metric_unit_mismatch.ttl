@@ -1,0 +1,10 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:InvObs_WrongUnit
+    a akrp:MetricObservation ;
+    akrp:observesMetric akrp:Metric_MRR ;
+    akrp:hasUnit akrp:Unit_Percent ;
+    akrp:numericValue "485000.00"^^xsd:decimal ;
+    akrp:periodStart "2026-10-01"^^xsd:date ;
+    akrp:periodEnd "2026-10-31"^^xsd:date .

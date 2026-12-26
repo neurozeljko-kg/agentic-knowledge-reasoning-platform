@@ -1,0 +1,187 @@
+name: AKRP 6-Stage Governance CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Syntax, HermiT, SHACL, SPARQL/Oxigraph, Pytest & Reports
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Set up Java 17 (for Apache Jena RIOT & ROBOT/HermiT)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[dev]"
+
+      - name: Install Apache Jena RIOT & ROBOT CLI
+        run: |
+          set -euo pipefail
+          # Apache Jena (latest official release from dlcdn)
+          JENA_TAR=$(curl -fsSL https://dlcdn.apache.org/jena/binaries/ \
+            | grep -oE 'apache-jena-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz' \
+            | sort -V | tail -n 1)
+          echo "Downloading $JENA_TAR"
+          curl -fsSL "https://dlcdn.apache.org/jena/binaries/${JENA_TAR}" -o /tmp/jena.tar.gz
+          tar -xzf /tmp/jena.tar.gz -C /tmp
+          JENA_DIR=$(ls -d /tmp/apache-jena-* | head -n 1)
+          echo "${JENA_DIR}/bin" >> "$GITHUB_PATH"
+
+          # ROBOT (latest official jar)
+          curl -fsSL "https://github.com/ontodev/robot/releases/latest/download/robot.jar" -o /tmp/robot.jar
+
+      # ── Stage 1: Syntax & Parsing (Zero-Tolerance) ────────────────────────────
+      - name: "Stage 1: Syntax validation (Apache Jena riot + rdflib)"
+        run: |
+          set -euo pipefail
+          riot --validate \
+            ontology/*.ttl \
+            rules/shapes.shacl.ttl \
+            data/graphs/enterprise_store.nq \
+            tests/shacl-valid/*.ttl \
+            tests/shacl-invalid/*.ttl \
+            tests/owl-negative/*.ttl
+          python -c "
+          import json, tomllib, xml.etree.ElementTree as ET
+          from pathlib import Path
+          from rdflib import Dataset, Graph
+          tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))
+          ET.parse('rules/escalation_policy.dmn')
+          for j in Path('.').rglob('*.json'):
+              if '.git' not in j.parts:
+                  json.loads(j.read_text(encoding='utf-8'))
+          for ttl in list(Path('ontology').glob('*.ttl')) + list(Path('rules').glob('*.ttl')):
+              Graph().parse(str(ttl), format='turtle')
+          ds = Dataset(default_union=False).parse('data/graphs/enterprise_store.nq', format='nquads')
+          assert len(ds) > 0, 'Empty N-Quads store'
+          print(f'Stage 1 OK — rdflib loaded {len(ds)} quads')
+          "
+
+      # ── Stage 2: Logical Consistency (ROBOT + HermiT) ─────────────────────────
+      - name: "Stage 2: OWL 2 DL reasoning (ROBOT + HermiT positive & 6 negative tests)"
+        run: |
+          set -euo pipefail
+          for onto in ontology/core.ttl ontology/alignment.ttl ontology/metamodel_punning.ttl; do
+            echo "Checking consistency: $onto"
+            java -jar /tmp/robot.jar reason \
+              --catalog ontology/catalog-v001.xml \
+              --input "$onto" \
+              --reasoner HermiT \
+              --output /tmp/akrp-reasoned.owl
+            echo "  PASS: $onto consistent & coherent"
+          done
+
+          echo "Checking negative OWL 2 DL test ontologies (expect non-zero exit)..."
+          for neg in tests/owl-negative/*.ttl; do
+            if java -jar /tmp/robot.jar reason \
+              --catalog ontology/catalog-v001.xml \
+              --input "$neg" \
+              --reasoner HermiT \
+              --output /tmp/akrp-neg-out.owl; then
+              echo "FAIL: Negative ontology $neg was accepted by HermiT!"
+              exit 1
+            else
+              echo "  PASS (rejected as expected): $neg"
+            fi
+          done
+
+      # ── Stage 3: Closed-World Rule Validation (SH-01 to SH-12) ────────────────
+      - name: "Stage 3: Build N-Quads store & validate SHACL (5 valid + 12 invalid)"
+        run: |
+          set -euo pipefail
+          python scripts/build_enterprise_store.py
+          python scripts/verify_phase2b.py
+
+      # ── Stage 4: Query Executability (rdflib + Oxigraph HTTP store) ───────────
+      - name: "Stage 4: Execute all 25 SPARQL 1.1 CQs (rdflib + Oxigraph)"
+        run: |
+          set -euo pipefail
+          python scripts/verify_phase3.py
+
+          echo "Verifying all 25 CQs against live Oxigraph triple store..."
+          docker run -d --name ci-oxigraph -p 7878:7878 ghcr.io/oxigraph/oxigraph:latest serve --bind 0.0.0.0:7878
+          trap 'docker rm -f ci-oxigraph >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf "http://127.0.0.1:7878/query" --data-urlencode "query=ASK { ?s ?p ?o }" >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -sf -X POST \
+            -H "Content-Type: application/n-quads" \
+            --data-binary @data/graphs/enterprise_store.nq \
+            "http://127.0.0.1:7878/store"
+
+          python -c "
+          from pathlib import Path
+          import httpx
+          expect_zero = {
+              'cq_02_alpha_zero_beta_canary_leak.rq',
+              'cq_03_cross_tenant_reference_audit.rq',
+              'cq_20_claims_missing_provenance.rq',
+              'cq_23_retired_graph_references_audit.rq',
+          }
+          files = sorted(Path('queries').rglob('*.rq'))
+          assert len(files) == 25, f'Expected 25 .rq files, got {len(files)}'
+          for rq in files:
+              r = httpx.post(
+                  'http://127.0.0.1:7878/query',
+                  content=rq.read_text(encoding='utf-8').encode('utf-8'),
+                  headers={'Content-Type': 'application/sparql-query', 'Accept': 'application/sparql-results+json'},
+                  timeout=15.0,
+              )
+              r.raise_for_status()
+              rows = r.json()['results']['bindings']
+              if rq.name in expect_zero:
+                  assert len(rows) == 0, f'{rq.name} leaked {len(rows)} row(s) in Oxigraph!'
+              else:
+                  assert len(rows) > 0, f'{rq.name} returned 0 rows in Oxigraph!'
+              print(f'  [OXIGRAPH PASS] {rq.parent.name}/{rq.name}: {len(rows)} row(s)')
+          "
+
+      # ── Stage 5: Security, Services & Readiness Gate ──────────────────────────
+      - name: "Stage 5: Phase 1 schema/DMN checks & pytest suite"
+        run: |
+          set -euo pipefail
+          python scripts/check_phase1.py
+          pytest
+
+      # ── Stage 6: Automated Evidence Reports ───────────────────────────────────
+      - name: "Stage 6: Generate & verify evidence reports"
+        run: |
+          set -euo pipefail
+          python scripts/generate_reports.py
+          test -s reports/reasoning_report.txt
+          test -s reports/shacl_validation_report.md
+          test -s reports/readiness_audit_report.md
+          test -s reports/eval_benchmark_report.md
+
+      - name: Upload generated governance & benchmark reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: akrp-evidence-reports
+          path: reports/

@@ -1,0 +1,13 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+
+SELECT ?conflict ?outcome ?reason (GROUP_CONCAT(DISTINCT STR(?involved); separator=" | ") AS ?rules)
+WHERE {
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?conflict a akrp:ConflictRecord ;
+              akrp:resolutionOutcome ?outcome ;
+              akrp:conflictReason ?reason ;
+              akrp:involvesRule ?involved .
+  }
+}
+GROUP BY ?conflict ?outcome ?reason
+ORDER BY ?conflict

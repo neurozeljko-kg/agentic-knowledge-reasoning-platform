@@ -1,0 +1,24 @@
+AKRP OWL 2 DL Reasoning Verification Report
+Generated At: 2026-12-26T00:31:16.019198+00:00
+================================================================
+
+[1] Ontology Modules (Turtle Syntax & Triple Counts)
+  PASS  ontology/core.ttl (395 triples)
+  PASS  ontology/alignment.ttl (87 triples)
+  PASS  ontology/metamodel_punning.ttl (65 triples)
+  PASS  ontology/taxonomy.skos.ttl (233 triples)
+
+[2] Negative OWL 2 DL Test Ontologies (tests/owl-negative/)
+  PARSED  tests/owl-negative/neg_01_self_approval.ttl (5 triples)
+  PARSED  tests/owl-negative/neg_02_fact_vs_claim_disjoint.ttl (5 triples)
+  PARSED  tests/owl-negative/neg_03_mandatory_vs_advisory.ttl (5 triples)
+  PARSED  tests/owl-negative/neg_04_circular_override.ttl (8 triples)
+  PARSED  tests/owl-negative/neg_05_invalid_domain_range.ttl (7 triples)
+  PARSED  tests/owl-negative/neg_06_punning_unsatisfiable_class.ttl (3 triples)
+
+[3] ROBOT CLI Status
+  INFO  'robot' CLI is not installed in this local environment.
+  INFO  Automated CI (.github/workflows/ci.yml) runs ROBOT + HermiT against
+        ontology/metamodel_punning.ttl and all 6 tests/owl-negative/*.ttl files.
+  INFO  Interactive verification of all 6 negative tests was performed in
+        Protege with HermiT (including neg_06: owl:Nothing EquivalentTo RevenueMetric).

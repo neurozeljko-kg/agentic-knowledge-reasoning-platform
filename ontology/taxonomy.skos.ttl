@@ -1,0 +1,358 @@
+@prefix : <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/taxonomy#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/taxonomy#> .
+
+<https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/taxonomy> rdf:type owl:Ontology ;
+                                                                               owl:versionIRI <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/taxonomy/1.0.0> ;
+                                                                               owl:imports <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology/1.0.0> ;
+                                                                               dcterms:created "2026-12-23T00:00:00Z"^^xsd:dateTime ;
+                                                                               dcterms:creator "Željko Popov" ;
+                                                                               rdfs:comment "Controlled SKOS vocabulary for jurisdiction hierarchy, lifecycle statuses, and bilingual (@en/@de) KPI synonyms used for deterministic term resolution without owl:sameAs pollution."@en ;
+                                                                               rdfs:label "AKRP SKOS Taxonomy (Jurisdictions, Statuses, KPI Synonyms)"@en ;
+                                                                               owl:versionInfo "1.0.0" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#altLabel
+skos:altLabel rdf:type owl:AnnotationProperty ;
+              rdfs:isDefinedBy skos: .
+
+
+###  http://www.w3.org/2004/02/skos/core#definition
+skos:definition rdf:type owl:AnnotationProperty ;
+                rdfs:isDefinedBy skos: .
+
+
+###  http://www.w3.org/2004/02/skos/core#hiddenLabel
+skos:hiddenLabel rdf:type owl:AnnotationProperty ;
+                 rdfs:isDefinedBy skos: .
+
+
+###  http://www.w3.org/2004/02/skos/core#notation
+skos:notation rdf:type owl:AnnotationProperty ;
+              rdfs:isDefinedBy skos: .
+
+
+###  http://www.w3.org/2004/02/skos/core#prefLabel
+skos:prefLabel rdf:type owl:AnnotationProperty ;
+               rdfs:isDefinedBy skos: .
+
+
+###  http://www.w3.org/2004/02/skos/core#scopeNote
+skos:scopeNote rdf:type owl:AnnotationProperty ;
+               rdfs:isDefinedBy skos: .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#broader
+skos:broader rdf:type owl:ObjectProperty ;
+             owl:inverseOf skos:narrower ;
+             rdfs:domain skos:Concept ;
+             rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#hasTopConcept
+skos:hasTopConcept rdf:type owl:ObjectProperty ;
+                   owl:inverseOf skos:topConceptOf ;
+                   rdfs:domain skos:ConceptScheme ;
+                   rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#inScheme
+skos:inScheme rdf:type owl:ObjectProperty ;
+              rdfs:domain skos:Concept ;
+              rdfs:range skos:ConceptScheme .
+
+
+###  http://www.w3.org/2004/02/skos/core#narrower
+skos:narrower rdf:type owl:ObjectProperty ;
+              rdfs:domain skos:Concept ;
+              rdfs:range skos:Concept .
+
+
+###  http://www.w3.org/2004/02/skos/core#topConceptOf
+skos:topConceptOf rdf:type owl:ObjectProperty ;
+                  rdfs:domain skos:Concept ;
+                  rdfs:range skos:ConceptScheme .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#ConceptScheme
+skos:ConceptScheme rdf:type owl:Class ;
+                   rdfs:isDefinedBy skos: .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Concept_CAC
+akrp:Concept_CAC rdf:type owl:NamedIndividual ,
+                          skos:Concept ;
+                 skos:inScheme akrp:MetricConceptScheme ;
+                 skos:topConceptOf akrp:MetricConceptScheme ;
+                 skos:altLabel "Akquisekosten pro Kunde"@de ,
+                               "CAC"@en ;
+                 skos:definition "Total sales and marketing spend required to acquire one new paying customer."@en ;
+                 skos:hiddenLabel "cost per cust"@en ,
+                                  "kundenakquise"@de ;
+                 skos:notation "KPI-CAC" ;
+                 skos:prefLabel "Customer Acquisition Cost"@en ,
+                                "Kundenakquisekosten"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Concept_ChurnRate
+akrp:Concept_ChurnRate rdf:type owl:NamedIndividual ,
+                                skos:Concept ;
+                       skos:inScheme akrp:MetricConceptScheme ;
+                       skos:topConceptOf akrp:MetricConceptScheme ;
+                       skos:altLabel "Attrition Rate"@en ,
+                                     "Churn Rate"@en ,
+                                     "Kündigungsquote"@de ;
+                       skos:definition "Percentage of active customers canceling within a given reporting period."@en ;
+                       skos:hiddenLabel "churnrate"@de ,
+                                        "cust churn"@en ;
+                       skos:notation "KPI-CHURN" ;
+                       skos:prefLabel "Customer Churn Rate"@en ,
+                                      "Kundenabwanderungsquote"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Concept_GrossMargin
+akrp:Concept_GrossMargin rdf:type owl:NamedIndividual ,
+                                  skos:Concept ;
+                         skos:inScheme akrp:MetricConceptScheme ;
+                         skos:topConceptOf akrp:MetricConceptScheme ;
+                         skos:altLabel "Gross Profit Margin"@en ,
+                                       "Rohertragsmarge"@de ;
+                         skos:definition "Revenue minus cost of goods sold divided by revenue."@en ;
+                         skos:hiddenLabel "GM%"@en ,
+                                          "rohmarge"@de ;
+                         skos:notation "KPI-GM" ;
+                         skos:prefLabel "Bruttomarge"@de ,
+                                        "Gross Margin"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Concept_MRR
+akrp:Concept_MRR rdf:type owl:NamedIndividual ,
+                          skos:Concept ;
+                 skos:inScheme akrp:MetricConceptScheme ;
+                 skos:topConceptOf akrp:MetricConceptScheme ;
+                 skos:altLabel "MRR"@en ,
+                               "Monatlicher Abo-Umsatz"@de ,
+                               "Monthly Subscription Revenue"@en ;
+                 skos:definition "Normalized recurring subscription revenue earned in a single calendar month."@en ;
+                 skos:hiddenLabel "monthly rec rev"@en ,
+                                  "mrr umsatz"@de ;
+                 skos:notation "KPI-MRR" ;
+                 skos:prefLabel "Monatlich wiederkehrender Umsatz"@de ,
+                                "Monthly Recurring Revenue"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Concept_NRR
+akrp:Concept_NRR rdf:type owl:NamedIndividual ,
+                          skos:Concept ;
+                 skos:inScheme akrp:MetricConceptScheme ;
+                 skos:topConceptOf akrp:MetricConceptScheme ;
+                 skos:altLabel "NRR"@en ,
+                               "Net Dollar Retention"@en ,
+                               "Netto-Umsatzhaltequote"@de ;
+                 skos:definition "Recurring revenue retained from an existing cohort including expansion, contraction, and churn."@en ;
+                 skos:hiddenLabel "NDR"@en ,
+                                  "net retention"@de ;
+                 skos:notation "KPI-NRR" ;
+                 skos:prefLabel "Net Revenue Retention"@en ,
+                                "Netto-Umsatzbindung"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Concept_RefundRate
+akrp:Concept_RefundRate rdf:type owl:NamedIndividual ,
+                                 skos:Concept ;
+                        skos:inScheme akrp:MetricConceptScheme ;
+                        skos:topConceptOf akrp:MetricConceptScheme ;
+                        skos:altLabel "Return Refund Ratio"@en ,
+                                      "Rückerstattungsquote"@de ;
+                        skos:definition "Share of completed transactions or revenue refunded within the period."@en ;
+                        skos:hiddenLabel "refunds pct"@en ,
+                                         "stornoquote"@de ;
+                        skos:notation "KPI-REFUND" ;
+                        skos:prefLabel "Erstattungsquote"@de ,
+                                       "Refund Rate"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#JurisdictionScheme
+akrp:JurisdictionScheme rdf:type owl:NamedIndividual ,
+                                 skos:ConceptScheme ;
+                        skos:prefLabel "AKRP Jurisdiction Scheme"@en ,
+                                       "AKRP Jurisdiktionsschema"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction_AT
+akrp:Jurisdiction_AT rdf:type owl:NamedIndividual ,
+                              skos:Concept ,
+                              akrp:Jurisdiction ;
+                     skos:broader akrp:Jurisdiction_DACH ,
+                                  akrp:Jurisdiction_EU ;
+                     skos:inScheme akrp:JurisdictionScheme ;
+                     skos:altLabel "AT"@en ;
+                     skos:hiddenLabel "Oesterreich"@en ;
+                     skos:notation "AT" ;
+                     skos:prefLabel "Austria"@en ,
+                                    "Österreich"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction_CH
+akrp:Jurisdiction_CH rdf:type owl:NamedIndividual ,
+                              skos:Concept ,
+                              akrp:Jurisdiction ;
+                     skos:broader akrp:Jurisdiction_DACH ;
+                     skos:inScheme akrp:JurisdictionScheme ;
+                     skos:altLabel "CH"@en ,
+                                   "Confoederatio Helvetica"@de ;
+                     skos:notation "CH" ;
+                     skos:prefLabel "Schweiz"@de ,
+                                    "Switzerland"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction_DACH
+akrp:Jurisdiction_DACH rdf:type owl:NamedIndividual ,
+                                skos:Concept ,
+                                akrp:Jurisdiction ;
+                       skos:inScheme akrp:JurisdictionScheme ;
+                       skos:topConceptOf akrp:JurisdictionScheme ;
+                       skos:notation "DACH" ;
+                       skos:prefLabel "DACH Region"@en ,
+                                      "DACH-Region"@de ;
+                       skos:scopeNote "Germany, Austria, and Switzerland. Intentionally not broader/narrower under EU because Switzerland is outside the EU."@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction_DE
+akrp:Jurisdiction_DE rdf:type owl:NamedIndividual ,
+                              skos:Concept ,
+                              akrp:Jurisdiction ;
+                     skos:broader akrp:Jurisdiction_DACH ,
+                                  akrp:Jurisdiction_EU ;
+                     skos:inScheme akrp:JurisdictionScheme ;
+                     skos:altLabel "BRD"@de ,
+                                   "DE"@en ;
+                     skos:notation "DE" ;
+                     skos:prefLabel "Deutschland"@de ,
+                                    "Germany"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction_EU
+akrp:Jurisdiction_EU rdf:type owl:NamedIndividual ,
+                              skos:Concept ,
+                              akrp:Jurisdiction ;
+                     skos:inScheme akrp:JurisdictionScheme ;
+                     skos:topConceptOf akrp:JurisdictionScheme ;
+                     skos:altLabel "EU"@de ,
+                                   "EU"@en ;
+                     skos:notation "EU" ;
+                     skos:prefLabel "European Union"@en ,
+                                    "Europäische Union"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction_UK
+akrp:Jurisdiction_UK rdf:type owl:NamedIndividual ,
+                              skos:Concept ,
+                              akrp:Jurisdiction ;
+                     skos:inScheme akrp:JurisdictionScheme ;
+                     skos:topConceptOf akrp:JurisdictionScheme ;
+                     skos:altLabel "GB"@en ,
+                                   "Great Britain"@en ;
+                     skos:notation "UK" ;
+                     skos:prefLabel "United Kingdom"@en ,
+                                    "Vereinigtes Königreich"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction_US
+akrp:Jurisdiction_US rdf:type owl:NamedIndividual ,
+                              skos:Concept ,
+                              akrp:Jurisdiction ;
+                     skos:inScheme akrp:JurisdictionScheme ;
+                     skos:topConceptOf akrp:JurisdictionScheme ;
+                     skos:altLabel "USA"@en ,
+                                   "United States of America"@en ;
+                     skos:notation "US" ;
+                     skos:prefLabel "United States"@en ,
+                                    "Vereinigte Staaten"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#LifecycleStatusScheme
+akrp:LifecycleStatusScheme rdf:type owl:NamedIndividual ,
+                                    skos:ConceptScheme ;
+                           skos:prefLabel "AKRP Lebenszyklusstatus-Schema"@de ,
+                                          "AKRP Lifecycle Status Scheme"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#MetricConceptScheme
+akrp:MetricConceptScheme rdf:type owl:NamedIndividual ,
+                                  skos:ConceptScheme ;
+                         skos:prefLabel "AKRP Canonical KPI Concept Scheme"@en ,
+                                        "AKRP Kanonisches KPI-Begriffsschema"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Status_Active
+akrp:Status_Active rdf:type owl:NamedIndividual ,
+                            skos:Concept ,
+                            akrp:LifecycleStatus ;
+                   skos:inScheme akrp:LifecycleStatusScheme ;
+                   skos:topConceptOf akrp:LifecycleStatusScheme ;
+                   skos:definition "Approved for live evaluation and agent grounding."@en ;
+                   skos:notation "ACTIVE" ;
+                   skos:prefLabel "Active"@en ,
+                                  "Aktiv"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Status_Draft
+akrp:Status_Draft rdf:type owl:NamedIndividual ,
+                           skos:Concept ,
+                           akrp:LifecycleStatus ;
+                  skos:inScheme akrp:LifecycleStatusScheme ;
+                  skos:topConceptOf akrp:LifecycleStatusScheme ;
+                  skos:definition "In authoring; must never ground live agent decisions."@en ;
+                  skos:notation "DRAFT" ;
+                  skos:prefLabel "Draft"@en ,
+                                 "Entwurf"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Status_Retired
+akrp:Status_Retired rdf:type owl:NamedIndividual ,
+                             skos:Concept ,
+                             akrp:LifecycleStatus ;
+                    skos:inScheme akrp:LifecycleStatusScheme ;
+                    skos:topConceptOf akrp:LifecycleStatusScheme ;
+                    skos:definition "Superseded or deprecated; audit-only inside the retired named graph."@en ;
+                    skos:notation "RETIRED" ;
+                    skos:prefLabel "Retired"@en ,
+                                   "Zurückgezogen"@de .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Status_UnderReview
+akrp:Status_UnderReview rdf:type owl:NamedIndividual ,
+                                 skos:Concept ,
+                                 akrp:LifecycleStatus ;
+                        skos:inScheme akrp:LifecycleStatusScheme ;
+                        skos:topConceptOf akrp:LifecycleStatusScheme ;
+                        skos:definition "Flagged for steward re-validation; treat with human-review caution."@en ;
+                        skos:notation "UNDER_REVIEW" ;
+                        skos:prefLabel "In Prüfung"@de ,
+                                       "Under Review"@en .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

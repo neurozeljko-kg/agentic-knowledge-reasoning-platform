@@ -1,0 +1,14 @@
+# Expected: 0 rows (proves no triple in Alpha references any resource defined exclusively inside Beta).
+SELECT ?alphaSubj ?pred ?betaEntity
+WHERE {
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?alphaSubj ?pred ?betaEntity .
+    FILTER (isIRI(?betaEntity))
+  }
+  GRAPH <urn:akrp:graph:tenant:beta:v1.0> {
+    ?betaEntity a ?betaType .
+  }
+  FILTER NOT EXISTS {
+    GRAPH <urn:akrp:graph:global:v2.0> { ?betaEntity a ?gType . }
+  }
+}

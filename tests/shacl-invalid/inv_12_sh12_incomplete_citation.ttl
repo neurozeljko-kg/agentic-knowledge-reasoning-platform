@@ -1,0 +1,6 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:InvCitation_Incomplete
+    a akrp:CitationSpan ;
+    akrp:sectionReference ""^^xsd:string .

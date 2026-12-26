@@ -6,7 +6,7 @@
 
 OWL 2 DL · OWL 2 Punning · SKOS (`@en`/`@de`) · SHACL / SHACL-SPARQL (`SH-01`–`SH-12`) · OMG DMN 1.3 · N-Quads · FastAPI · MCP
 
-[![CI](https://github.com/neurozeljko/agentic-knowledge-reasoning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/neurozeljko/agentic-knowledge-reasoning-platform/actions/workflows/ci.yml)
+[![CI](https://github.com/neurozeljko-kg/agentic-knowledge-reasoning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/neurozeljko-kg/agentic-knowledge-reasoning-platform/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B%20(verified%203.12.7)-3776AB?logo=python&logoColor=white)
 ![OWL 2 DL](https://img.shields.io/badge/OWL%202-DL%20%2B%20Punning-6F42C1)
 ![SHACL](https://img.shields.io/badge/SHACL-12%20Shapes%20%7C%2012%2F12%20isolated-0A7EA4)

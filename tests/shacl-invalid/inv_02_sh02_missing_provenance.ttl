@@ -1,0 +1,8 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:InvClaim_MissingProvenance
+    a akrp:VerifiedAgentClaim , prov:Entity ;
+    akrp:confidenceScore "0.92"^^xsd:decimal ;
+    akrp:requiresHumanReview "false"^^xsd:boolean .

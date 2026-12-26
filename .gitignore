@@ -1,0 +1,21 @@
+# Protégé / Ontop sidecar files
+*.properties
+
+# Python & pytest artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# macOS & IDE noise
+.DS_Store
+.vscode/
+.idea/
+
+# Local secrets / environment overrides
+.env
+.env.*

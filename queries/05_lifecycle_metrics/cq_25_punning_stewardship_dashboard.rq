@@ -1,0 +1,23 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?itemLabel ?governedClass ?stewardLabel ?reviewDays ?highRisk
+WHERE {
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    ?governedClass a akrp:GovernedConceptClass ;
+                   akrp:hasDataSteward ?steward ;
+                   akrp:reviewCycleDays ?reviewDays ;
+                   akrp:isHighRiskDomain ?highRisk .
+    ?steward rdfs:label ?stewardLabel .
+  }
+  VALUES ?g {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+  }
+  GRAPH ?g {
+    ?item a ?governedClass ;
+          rdfs:label ?itemLabel ;
+          akrp:hasLifecycleStatus akrp:Status_Active .
+  }
+}
+ORDER BY DESC(?highRisk) ?reviewDays ?itemLabel

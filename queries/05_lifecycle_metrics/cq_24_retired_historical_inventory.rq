@@ -1,0 +1,15 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?item ?label ?version ?validFrom ?validTo ?retiredAt
+WHERE {
+  GRAPH <urn:akrp:graph:retired:v1.0> {
+    ?item akrp:hasLifecycleStatus akrp:Status_Retired ;
+          rdfs:label ?label ;
+          akrp:versionString ?version ;
+          akrp:validFrom ?validFrom ;
+          akrp:validTo ?validTo ;
+          akrp:retiredAt ?retiredAt .
+  }
+}
+ORDER BY ?retiredAt

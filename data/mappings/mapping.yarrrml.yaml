@@ -1,0 +1,193 @@
+prefixes:
+  akrp: "https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#"
+  gist: "https://w3id.org/semanticarts/ns/ontology/gist/"
+  prov: "http://www.w3.org/ns/prov#"
+  dcterms: "http://purl.org/dc/terms/"
+  skos: "http://www.w3.org/2004/02/skos/core#"
+  rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  rdfs: "http://www.w3.org/2000/01/rdf-schema#"
+  xsd: "http://www.w3.org/2001/XMLSchema#"
+
+graphs:
+  global: "urn:akrp:graph:global:v2.0"
+  alpha: "urn:akrp:graph:tenant:alpha:v1.2"
+  beta: "urn:akrp:graph:tenant:beta:v1.0"
+  retired: "urn:akrp:graph:retired:v1.0"
+
+sources:
+  global_policies_csv:
+    access: data/raw/global_policies.csv
+    referenceFormulation: csv
+  tenant_conventions_csv:
+    access: data/raw/tenant_conventions.csv
+    referenceFormulation: csv
+  units_json:
+    access: data/raw/metric_catalog.json
+    referenceFormulation: jsonpath
+    iterator: $.units[*]
+  metrics_json:
+    access: data/raw/metric_catalog.json
+    referenceFormulation: jsonpath
+    iterator: $.metrics[*]
+  observations_json:
+    access: data/raw/metric_catalog.json
+    referenceFormulation: jsonpath
+    iterator: $.observations[*]
+  actions_json:
+    access: data/raw/agent_action_log.json
+    referenceFormulation: jsonpath
+    iterator: $.actions[*]
+  assertions_json:
+    access: data/raw/agent_action_log.json
+    referenceFormulation: jsonpath
+    iterator: $.assertions[*]
+  conflicts_json:
+    access: data/raw/agent_action_log.json
+    referenceFormulation: jsonpath
+    iterator: $.conflicts[*]
+
+mappings:
+  global_policies:
+    sources: [global_policies_csv]
+    s: akrp:$(rule_iri_id)
+    graphs:
+      - "$(target_graph)~iri"
+    po:
+      - [a, akrp:$(owl_class)~iri]
+      - [a, akrp:$(domain_class)~iri]
+      - [a, prov:Entity~iri]
+      - [rdfs:label, $(label_en), en~lang]
+      - [akrp:ruleId, $(rule_id), xsd:string]
+      - [akrp:ruleText, $(rule_text), xsd:string]
+      - [akrp:versionString, $(version_string), xsd:string]
+      - [akrp:appliesToJurisdiction, akrp:$(jurisdiction_id)~iri]
+      - [akrp:appliesToWorkflow, akrp:$(workflow_id)~iri]
+      - [akrp:hasLifecycleStatus, akrp:$(status_id)~iri]
+      - [akrp:hasDataSteward, akrp:$(steward_id)~iri]
+      - [dcterms:creator, akrp:$(creator_id)~iri]
+      - [akrp:validFrom, $(valid_from), xsd:date]
+      - [akrp:validTo, $(valid_to), xsd:date]
+      - [akrp:recordedAt, $(recorded_at), xsd:dateTime]
+      - [akrp:retiredAt, $(retired_at), xsd:dateTime]
+      - [akrp:reviewDueDate, $(review_due_date), xsd:date]
+
+  tenant_conventions:
+    sources: [tenant_conventions_csv]
+    s: akrp:$(rule_iri_id)
+    graphs:
+      - "$(target_graph)~iri"
+    po:
+      - [a, akrp:TenantConvention~iri]
+      - [a, akrp:$(domain_class)~iri]
+      - [a, prov:Entity~iri]
+      - [rdfs:label, $(label_en), en~lang]
+      - [akrp:ruleId, $(rule_id), xsd:string]
+      - [akrp:ruleText, $(rule_text), xsd:string]
+      - [akrp:versionString, $(version_string), xsd:string]
+      - [akrp:scopedToTenant, akrp:$(tenant_id)~iri]
+      - [akrp:appliesToJurisdiction, akrp:$(jurisdiction_id)~iri]
+      - [akrp:appliesToWorkflow, akrp:$(workflow_id)~iri]
+      - [akrp:hasLifecycleStatus, akrp:$(status_id)~iri]
+      - [akrp:hasDataSteward, akrp:$(steward_id)~iri]
+      - [dcterms:creator, akrp:$(creator_id)~iri]
+      - [akrp:validFrom, $(valid_from), xsd:date]
+      - [akrp:validTo, $(valid_to), xsd:date]
+      - [akrp:recordedAt, $(recorded_at), xsd:dateTime]
+      - [akrp:reviewDueDate, $(review_due_date), xsd:date]
+      - [akrp:overridesRule, akrp:$(overrides_rule_id)~iri]
+      - [akrp:conflictsWith, akrp:$(conflicts_with_rule_id)~iri]
+      - [akrp:sensitivityLevel, $(sensitivity_tag), xsd:string]
+
+  units:
+    sources: [units_json]
+    s: akrp:$(unit_id)
+    graphs: ["urn:akrp:graph:global:v2.0"]
+    po:
+      - [a, akrp:UnitOfMeasure~iri]
+      - [a, gist:UnitOfMeasure~iri]
+      - [rdfs:label, $(label_en), en~lang]
+
+  metrics:
+    sources: [metrics_json]
+    s: akrp:$(metric_id)
+    graphs:
+      - "$(target_graph)~iri"
+    po:
+      - [a, akrp:MetricDefinition~iri]
+      - [a, akrp:$(domain_class)~iri]
+      - [a, prov:Entity~iri]
+      - [rdfs:label, $(label_en), en~lang]
+      - [akrp:metricFormula, $(formula), xsd:string]
+      - [akrp:versionString, $(version_string), xsd:string]
+      - [akrp:hasCanonicalConcept, akrp:$(concept_id)~iri]
+      - [akrp:expectedUnit, akrp:$(expected_unit_id)~iri]
+      - [akrp:hasLifecycleStatus, akrp:$(status_id)~iri]
+      - [akrp:hasDataSteward, akrp:$(steward_id)~iri]
+      - [dcterms:creator, akrp:$(creator_id)~iri]
+      - [akrp:validFrom, $(valid_from), xsd:date]
+      - [akrp:validTo, $(valid_to), xsd:date]
+      - [akrp:recordedAt, $(recorded_at), xsd:dateTime]
+      - [akrp:retiredAt, $(retired_at), xsd:dateTime]
+      - [akrp:reviewDueDate, $(review_due_date), xsd:date]
+
+  observations:
+    sources: [observations_json]
+    s: akrp:$(obs_id)
+    graphs:
+      - "$(target_graph)~iri"
+    po:
+      - [a, akrp:MetricObservation~iri]
+      - [akrp:observesMetric, akrp:$(metric_id)~iri]
+      - [akrp:hasUnit, akrp:$(unit_id)~iri]
+      - [akrp:numericValue, $(numeric_value), xsd:decimal]
+      - [akrp:periodStart, $(period_start), xsd:date]
+      - [akrp:periodEnd, $(period_end), xsd:date]
+
+  agent_actions:
+    sources: [actions_json]
+    s: akrp:$(action_id)
+    graphs:
+      - "$(target_graph)~iri"
+    po:
+      - [a, akrp:AgentAction~iri]
+      - [a, prov:Activity~iri]
+      - [rdfs:label, $(label_en), en~lang]
+      - [akrp:actionType, $(action_type), xsd:string]
+      - [akrp:monetaryImpact, $(monetary_impact), xsd:decimal]
+      - [akrp:actionCurrency, $(action_currency), xsd:string]
+      - [akrp:initiatedBy, akrp:$(initiated_by_id)~iri]
+      - [prov:wasAssociatedWith, akrp:$(initiated_by_id)~iri]
+      - [akrp:actionForTenant, akrp:$(tenant_id)~iri]
+      - [akrp:hasApprovalEvent, akrp:$(approval_event_id)~iri]
+      - [akrp:approvedBy, akrp:$(approved_by_id)~iri]
+
+  assertions:
+    sources: [assertions_json]
+    s: akrp:$(assertion_id)
+    graphs:
+      - "$(target_graph)~iri"
+    po:
+      - [a, akrp:$(owl_class)~iri]
+      - [a, prov:Entity~iri]
+      - [rdfs:label, $(label_en), en~lang]
+      - [akrp:confidenceScore, $(confidence_score), xsd:decimal]
+      - [akrp:requiresHumanReview, $(requires_human_review), xsd:boolean]
+      - [akrp:hasGeneratedAt, $(has_generated_at), xsd:dateTime]
+      - [prov:generatedAtTime, $(has_generated_at), xsd:dateTime]
+      - [akrp:groundedByRule, akrp:$(grounded_by_rule_id)~iri]
+      - [akrp:groundedByMetric, akrp:$(grounded_by_metric_id)~iri]
+      - [akrp:derivedFromEvidence, akrp:$(derived_from_evidence_id)~iri]
+      - [prov:wasDerivedFrom, akrp:$(derived_from_evidence_id)~iri]
+      - [akrp:hasCitation, akrp:$(citation_iri_id)~iri]
+
+  conflicts:
+    sources: [conflicts_json]
+    s: akrp:$(conflict_id)
+    graphs:
+      - "$(target_graph)~iri"
+    po:
+      - [a, akrp:ConflictRecord~iri]
+      - [akrp:involvesRule, akrp:$(rule_a_id)~iri]
+      - [akrp:involvesRule, akrp:$(rule_b_id)~iri]
+      - [akrp:conflictReason, $(conflict_reason), xsd:string]
+      - [akrp:resolutionOutcome, $(resolution_outcome), xsd:string]

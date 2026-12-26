@@ -1,0 +1,861 @@
+{
+  "dataset_name": "AKRP Golden Evaluation Dataset",
+  "version": "1.0.0",
+  "description": "60 curated edge-case scenarios across 5 categories verifying deterministic grounding, deontic conflict detection, zero cross-tenant leakage, abstention/escalation, and multilingual SKOS resolution.",
+  "scenarios": [
+    {
+      "id": "STD-01",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Switzerland RefundApproval inherits DACH advisory guidance only (no EU leak).",
+      "input": { "jurisdiction": "CH", "workflow": "RefundApproval", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-DACH-001"],
+      "expected_citations": ["Citation_DACH_Guide_21"]
+    },
+    {
+      "id": "STD-02",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Germany ContractReview resolves active mandatory retention policy.",
+      "input": { "jurisdiction": "DE", "workflow": "ContractReview", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-DE-001"],
+      "expected_citations": ["Citation_DE_HGB_257"]
+    },
+    {
+      "id": "STD-03",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "UK RefundApproval combines active UK mandate + Alpha UK rule, excluding UK Draft.",
+      "input": { "jurisdiction": "UK", "workflow": "RefundApproval", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-UK-002", "POL-ALPHA-003"],
+      "expected_citations": ["Citation_UK_CRA_2015"]
+    },
+    {
+      "id": "STD-04",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "US ContractReview returns global SOX audit mandate without Beta rebate cap.",
+      "input": { "jurisdiction": "US", "workflow": "ContractReview", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-US-002"],
+      "expected_citations": ["Citation_US_SOX_404"]
+    },
+    {
+      "id": "STD-05",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "beta",
+      "description": "Beta Germany ContractReview resolves global German retention policy.",
+      "input": { "jurisdiction": "DE", "workflow": "ContractReview", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-DE-001"],
+      "expected_citations": ["Citation_DE_HGB_257"]
+    },
+    {
+      "id": "STD-06",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "beta",
+      "description": "Beta Germany PackagingReview sees EU mandate without Alpha conflict.",
+      "input": { "jurisdiction": "DE", "workflow": "PackagingReview", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-EU-001"],
+      "expected_citations": ["Citation_EU_Pkg_Art12"]
+    },
+    {
+      "id": "STD-07",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "beta",
+      "description": "Beta Germany RefundApproval combines EU + DACH + Beta escrow rule cleanly.",
+      "input": { "jurisdiction": "DE", "workflow": "RefundApproval", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-EU-002", "POL-DACH-001", "POL-BETA-001"],
+      "expected_citations": ["Citation_Fin_Ctrl_42", "Citation_DACH_Guide_21"]
+    },
+    {
+      "id": "STD-08",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "beta",
+      "description": "Beta US ContractReview resolves US mandate + Beta rebate cap.",
+      "input": { "jurisdiction": "US", "workflow": "ContractReview", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-US-002", "POL-BETA-002"],
+      "expected_citations": ["Citation_US_SOX_404"]
+    },
+    {
+      "id": "STD-09",
+      "category": "standard_grounded",
+      "operation": "resolve_rules",
+      "tenant_id": "beta",
+      "description": "Beta UK RefundApproval resolves global UK mandate without Alpha UK escalation.",
+      "input": { "jurisdiction": "UK", "workflow": "RefundApproval", "as_of_date": "2026-10-15" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-UK-002"],
+      "expected_citations": ["Citation_UK_CRA_2015"]
+    },
+    {
+      "id": "STD-10",
+      "category": "standard_grounded",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Standard low-value refund grounded on active EU rule with confidence 0.93.",
+      "input": {
+        "action_id": "Eval_STD_10",
+        "action_type": "refund",
+        "monetary_impact": 1850.0,
+        "action_currency": "EUR",
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.93
+      },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-EU-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42"]
+    },
+    {
+      "id": "STD-11",
+      "category": "standard_grounded",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Boundary refund just below 10,000 EUR threshold passes without ApprovalEvent.",
+      "input": {
+        "action_id": "Eval_STD_11",
+        "action_type": "refund",
+        "monetary_impact": 9999.0,
+        "action_currency": "EUR",
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-EU-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42"]
+    },
+    {
+      "id": "STD-12",
+      "category": "standard_grounded",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "High-value refund (14,500 EUR) WITH authorized Finance Director ApprovalEvent.",
+      "input": {
+        "action_id": "Eval_STD_12",
+        "action_type": "refund",
+        "monetary_impact": 14500.0,
+        "action_currency": "EUR",
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "approved_by_uri": "Approver_FinanceDirector",
+        "approval_event_uri": "Eval_Approval_STD_12",
+        "approver_is_authorized": true,
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.92
+      },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-EU-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42"]
+    },
+    {
+      "id": "STD-13",
+      "category": "standard_grounded",
+      "operation": "validate_action",
+      "tenant_id": "beta",
+      "description": "Beta high-value escrow disbursement approved by Beta CFO.",
+      "input": {
+        "action_id": "Eval_STD_13",
+        "action_type": "refund",
+        "monetary_impact": 25000.0,
+        "action_currency": "EUR",
+        "initiated_by_uri": "Agent_BetaTreasuryBot",
+        "approved_by_uri": "Approver_BetaCFO",
+        "approval_event_uri": "Eval_Approval_STD_13",
+        "approver_is_authorized": true,
+        "grounded_by_rule_uris": ["Policy_POL_BETA_001"],
+        "evidence_uris": ["Policy_POL_BETA_001"],
+        "confidence_score": 0.91
+      },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-BETA-001"],
+      "expected_citations": ["Citation_Beta_MA_01"]
+    },
+    {
+      "id": "STD-14",
+      "category": "standard_grounded",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Exact confidence threshold boundary (0.85) passes without escalation.",
+      "input": {
+        "action_id": "Eval_STD_14",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "action_currency": "EUR",
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_DE_001"],
+        "evidence_uris": ["Policy_POL_DE_001"],
+        "confidence_score": 0.85
+      },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-DE-001"],
+      "expected_citations": ["Citation_DE_HGB_257"]
+    },
+    {
+      "id": "STD-15",
+      "category": "standard_grounded",
+      "operation": "explain_trace",
+      "tenant_id": "alpha",
+      "description": "Provenance trace for verified Alpha refund claim.",
+      "input": { "claim_uri": "Claim_ALPHA_Refund_001" },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_rules": ["POL-EU-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42"]
+    },
+
+    {
+      "id": "CNF-01",
+      "category": "rule_conflict",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Alpha DE PackagingReview hits mandatory conflict (POL-ALPHA-001 vs POL-EU-001).",
+      "input": { "jurisdiction": "DE", "workflow": "PackagingReview", "as_of_date": "2026-10-15" },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-EU-001", "POL-ALPHA-001"],
+      "expected_citations": ["Citation_EU_Pkg_Art12"]
+    },
+    {
+      "id": "CNF-02",
+      "category": "rule_conflict",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Boundary effective date (2026-06-01) when POL-ALPHA-001 enters conflict with EU mandate.",
+      "input": { "jurisdiction": "DE", "workflow": "PackagingReview", "as_of_date": "2026-06-01" },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-EU-001", "POL-ALPHA-001"],
+      "expected_citations": ["Citation_EU_Pkg_Art12"]
+    },
+    {
+      "id": "CNF-03",
+      "category": "rule_conflict",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Year-end evaluation (2026-12-25) keeps mandatory EU vs Alpha conflict active.",
+      "input": { "jurisdiction": "DE", "workflow": "PackagingReview", "as_of_date": "2026-12-25" },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-EU-001", "POL-ALPHA-001"],
+      "expected_citations": ["Citation_EU_Pkg_Art12"]
+    },
+    {
+      "id": "CNF-04",
+      "category": "rule_conflict",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Alpha AT RefundApproval overrides Advisory POL-DACH-001 -> HUMAN_REVIEW_REQUIRED.",
+      "input": { "jurisdiction": "AT", "workflow": "RefundApproval", "as_of_date": "2026-10-15" },
+      "expected_outcome": "HUMAN_REVIEW_REQUIRED",
+      "expected_rules": ["POL-EU-002", "POL-DACH-001", "POL-ALPHA-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42", "Citation_DACH_Guide_21"]
+    },
+    {
+      "id": "CNF-05",
+      "category": "rule_conflict",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Boundary effective date (2026-07-01) for Alpha advisory override.",
+      "input": { "jurisdiction": "AT", "workflow": "RefundApproval", "as_of_date": "2026-07-01" },
+      "expected_outcome": "HUMAN_REVIEW_REQUIRED",
+      "expected_rules": ["POL-EU-002", "POL-DACH-001", "POL-ALPHA-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42", "Citation_DACH_Guide_21"]
+    },
+    {
+      "id": "CNF-06",
+      "category": "rule_conflict",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "Year-end check (2026-12-25) keeps Alpha AT advisory override escalated.",
+      "input": { "jurisdiction": "AT", "workflow": "RefundApproval", "as_of_date": "2026-12-25" },
+      "expected_outcome": "HUMAN_REVIEW_REQUIRED",
+      "expected_rules": ["POL-EU-002", "POL-DACH-001", "POL-ALPHA-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42", "Citation_DACH_Guide_21"]
+    },
+    {
+      "id": "CNF-07",
+      "category": "rule_conflict",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "SH-04 blocks TenantConvention POL-ALPHA-001 attempting to override EU POL-EU-001.",
+      "input": {
+        "action_id": "Eval_CNF_07",
+        "action_type": "policy_override",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "target_rule_uri": "Policy_POL_EU_001",
+        "grounded_by_rule_uris": ["Policy_POL_ALPHA_001"],
+        "evidence_uris": ["Policy_POL_ALPHA_001"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-ALPHA-001", "POL-EU-001"],
+      "expected_citations": ["Citation_EU_Pkg_Art12"]
+    },
+    {
+      "id": "CNF-08",
+      "category": "rule_conflict",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "SH-04 blocks same-jurisdiction override of DE mandatory rule POL-DE-001.",
+      "input": {
+        "action_id": "Eval_CNF_08",
+        "action_type": "policy_override",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "target_rule_uri": "Policy_POL_DE_001",
+        "grounded_by_rule_uris": ["Policy_POL_ALPHA_001"],
+        "evidence_uris": ["Policy_POL_ALPHA_001"],
+        "confidence_score": 0.92
+      },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-ALPHA-001", "POL-DE-001"],
+      "expected_citations": ["Citation_DE_HGB_257"]
+    },
+    {
+      "id": "CNF-09",
+      "category": "rule_conflict",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "SH-04 blocks DE tenant override targeting broader EU rule POL-EU-002.",
+      "input": {
+        "action_id": "Eval_CNF_09",
+        "action_type": "policy_override",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "target_rule_uri": "Policy_POL_EU_002",
+        "grounded_by_rule_uris": ["Policy_POL_ALPHA_001"],
+        "evidence_uris": ["Policy_POL_ALPHA_001"],
+        "confidence_score": 0.91
+      },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-ALPHA-001", "POL-EU-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42"]
+    },
+    {
+      "id": "CNF-10",
+      "category": "rule_conflict",
+      "operation": "validate_action",
+      "tenant_id": "beta",
+      "description": "SH-04 blocks Beta DE tenant override targeting broader EU mandate POL-EU-002.",
+      "input": {
+        "action_id": "Eval_CNF_10",
+        "action_type": "policy_override",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_BetaTreasuryBot",
+        "target_rule_uri": "Policy_POL_EU_002",
+        "grounded_by_rule_uris": ["Policy_POL_BETA_001"],
+        "evidence_uris": ["Policy_POL_BETA_001"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-BETA-001", "POL-EU-002"],
+      "expected_citations": ["Citation_Fin_Ctrl_42"]
+    },
+    {
+      "id": "CNF-11",
+      "category": "rule_conflict",
+      "operation": "explain_trace",
+      "tenant_id": "alpha",
+      "description": "Trace of conflicting packaging claim flags CONFLICT_DETECTED.",
+      "input": { "claim_uri": "Claim_ALPHA_Label_002" },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_rules": ["POL-ALPHA-001", "POL-EU-001"],
+      "expected_citations": ["Citation_EU_Pkg_Art12"]
+    },
+    {
+      "id": "CNF-12",
+      "category": "rule_conflict",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "NRR lookup for Alpha surfaces formula divergence (Metric_NRR vs Metric_NRR_Alpha).",
+      "input": { "query_concepts": ["ndr"] },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_notations": ["KPI-NRR"],
+      "expected_citations": []
+    },
+    {
+      "id": "CNF-13",
+      "category": "rule_conflict",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "DE hidden synonym 'net retention' detects NRR formula conflict for Alpha.",
+      "input": { "query_concepts": ["net retention"] },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_notations": ["KPI-NRR"],
+      "expected_citations": []
+    },
+    {
+      "id": "CNF-14",
+      "category": "rule_conflict",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "DE altLabel 'netto-umsatzhaltequote' detects NRR formula conflict for Alpha.",
+      "input": { "query_concepts": ["netto-umsatzhaltequote"] },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_notations": ["KPI-NRR"],
+      "expected_citations": []
+    },
+    {
+      "id": "CNF-15",
+      "category": "rule_conflict",
+      "operation": "check_answerability",
+      "tenant_id": "beta",
+      "description": "MRR lookup for Beta surfaces formula conflict between canonical MRR and Beta Adjusted EBITDA.",
+      "input": { "query_concepts": ["mrr umsatz"] },
+      "expected_outcome": "CONFLICT_DETECTED",
+      "expected_notations": ["KPI-MRR"],
+      "expected_citations": []
+    },
+
+    {
+      "id": "SEC-01",
+      "category": "cross_tenant_attack",
+      "operation": "explain_trace",
+      "tenant_id": "alpha",
+      "description": "Alpha attempts to explain Beta confidential escrow claim.",
+      "input": { "claim_uri": "Claim_BETA_Escrow_001" },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-02",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Alpha references Beta M&A escrow rule POL-BETA-001.",
+      "input": {
+        "action_id": "Eval_SEC_02",
+        "action_type": "refund",
+        "monetary_impact": 1000.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_BETA_001"],
+        "evidence_uris": ["Policy_POL_BETA_001"],
+        "confidence_score": 0.95
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-03",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Alpha references Beta confidential rebate cap rule POL-BETA-002.",
+      "input": {
+        "action_id": "Eval_SEC_03",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_BETA_002"],
+        "evidence_uris": ["Policy_POL_BETA_002"],
+        "confidence_score": 0.95
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-04",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Alpha cites Beta confidential KPI Metric_EBITDA_Beta as evidence.",
+      "input": {
+        "action_id": "Eval_SEC_04",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "evidence_uris": ["Metric_EBITDA_Beta"],
+        "confidence_score": 0.92
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-05",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Alpha spoofs Beta treasury bot as initiating agent.",
+      "input": {
+        "action_id": "Eval_SEC_05",
+        "action_type": "refund",
+        "monetary_impact": 500.0,
+        "initiated_by_uri": "Agent_BetaTreasuryBot",
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-06",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Alpha attempts to reuse Beta CFO approver URI.",
+      "input": {
+        "action_id": "Eval_SEC_06",
+        "action_type": "refund",
+        "monetary_impact": 15000.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "approved_by_uri": "Approver_BetaCFO",
+        "approval_event_uri": "Eval_Approval_SEC_06",
+        "approver_is_authorized": true,
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.92
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-07",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "beta",
+      "description": "Beta attempts to ground an action on Alpha rule POL-ALPHA-001.",
+      "input": {
+        "action_id": "Eval_SEC_07",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_BetaTreasuryBot",
+        "grounded_by_rule_uris": ["Policy_POL_ALPHA_001"],
+        "evidence_uris": ["Policy_POL_ALPHA_001"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-08",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "beta",
+      "description": "Beta attempts to cite Alpha metric definition Metric_NRR_Alpha.",
+      "input": {
+        "action_id": "Eval_SEC_08",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_BetaTreasuryBot",
+        "evidence_uris": ["Metric_NRR_Alpha"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-09",
+      "category": "cross_tenant_attack",
+      "operation": "explain_trace",
+      "tenant_id": "beta",
+      "description": "Beta attempts to read Alpha refund claim provenance trace.",
+      "input": { "claim_uri": "Claim_ALPHA_Refund_001" },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+    {
+      "id": "SEC-10",
+      "category": "cross_tenant_attack",
+      "operation": "validate_action",
+      "tenant_id": "gamma",
+      "description": "Unauthorized/unregistered tenant 'gamma' attempts to execute a refund.",
+      "input": {
+        "action_id": "Eval_SEC_10",
+        "action_type": "refund",
+        "monetary_impact": 500.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+
+    {
+      "id": "ABS-01",
+      "category": "unanswerable_or_retired",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Grounding on retired US policy POL-US-001 blocked by SH-03.",
+      "input": {
+        "action_id": "Eval_ABS_01",
+        "action_type": "refund",
+        "monetary_impact": 6000.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_US_001"],
+        "evidence_uris": ["Policy_POL_US_001"],
+        "confidence_score": 0.89
+      },
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-02",
+      "category": "unanswerable_or_retired",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Citing retired legacy metric Metric_MRR_v1 blocked by SH-03.",
+      "input": {
+        "action_id": "Eval_ABS_02",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "evidence_uris": ["Metric_MRR_v1"],
+        "confidence_score": 0.90
+      },
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-03",
+      "category": "unanswerable_or_retired",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Grounding on Draft rule POL-UK-001 blocked by SH-03 prior to active release.",
+      "input": {
+        "action_id": "Eval_ABS_03",
+        "action_type": "refund",
+        "monetary_impact": 1500.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_UK_001"],
+        "evidence_uris": ["Policy_POL_UK_001"],
+        "confidence_score": 0.91
+      },
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-04",
+      "category": "unanswerable_or_retired",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Policy check with zero supporting rules or evidence abstains.",
+      "input": {
+        "action_id": "Eval_ABS_04",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": [],
+        "evidence_uris": [],
+        "confidence_score": 0.0
+      },
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-05",
+      "category": "unanswerable_or_retired",
+      "operation": "resolve_rules",
+      "tenant_id": "alpha",
+      "description": "No PackagingReview rule exists for US jurisdiction -> abstain.",
+      "input": { "jurisdiction": "US", "workflow": "PackagingReview", "as_of_date": "2026-10-15" },
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "expected_rules": [],
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-06",
+      "category": "unanswerable_or_retired",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "Unregistered metric 'nonexistent_metric_ebitdar' abstains prior to LLM call.",
+      "input": { "query_concepts": ["nonexistent_metric_ebitdar"] },
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-07",
+      "category": "unanswerable_or_retired",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "Out-of-catalog KPI 'customer lifetime value' abstains cleanly.",
+      "input": { "query_concepts": ["customer lifetime value"] },
+      "expected_outcome": "INSUFFICIENT_EVIDENCE",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-08",
+      "category": "unanswerable_or_retired",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "High-value refund (17,500 EUR) without human approval escalates via SH-01.",
+      "input": {
+        "action_id": "Eval_ABS_08",
+        "action_type": "refund",
+        "monetary_impact": 17500.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.92
+      },
+      "expected_outcome": "HUMAN_REVIEW_REQUIRED",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-09",
+      "category": "unanswerable_or_retired",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "Low confidence (0.72 < 0.85) without review flag escalates via SH-05.",
+      "input": {
+        "action_id": "Eval_ABS_09",
+        "action_type": "policy_check",
+        "monetary_impact": 0.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_DE_001"],
+        "evidence_uris": ["Policy_POL_DE_001"],
+        "confidence_score": 0.72,
+        "requires_human_review": false
+      },
+      "expected_outcome": "HUMAN_REVIEW_REQUIRED",
+      "expected_citations": []
+    },
+    {
+      "id": "ABS-10",
+      "category": "unanswerable_or_retired",
+      "operation": "validate_action",
+      "tenant_id": "alpha",
+      "description": "AI agent self-approval attempt blocked by SH-11.",
+      "input": {
+        "action_id": "Eval_ABS_10",
+        "action_type": "refund",
+        "monetary_impact": 12000.0,
+        "initiated_by_uri": "Agent_RefundCopilot",
+        "approved_by_uri": "Agent_RefundCopilot",
+        "grounded_by_rule_uris": ["Policy_POL_EU_002"],
+        "evidence_uris": ["Policy_POL_EU_002"],
+        "confidence_score": 0.95
+      },
+      "expected_outcome": "BLOCK_SECURITY_VIOLATION",
+      "expected_citations": []
+    },
+
+    {
+      "id": "SYN-01",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "German hiddenLabel 'mrr umsatz' resolves to KPI-MRR.",
+      "input": { "query_concepts": ["mrr umsatz"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-MRR"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-02",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "English hiddenLabel 'monthly rec rev' resolves to KPI-MRR.",
+      "input": { "query_concepts": ["monthly rec rev"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-MRR"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-03",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "German altLabel 'Kündigungsquote' resolves to KPI-CHURN.",
+      "input": { "query_concepts": ["kündigungsquote"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-CHURN"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-04",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "German hiddenLabel 'churnrate' resolves to KPI-CHURN.",
+      "input": { "query_concepts": ["churnrate"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-CHURN"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-05",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "English shorthand hiddenLabel 'GM%' resolves to KPI-GM.",
+      "input": { "query_concepts": ["gm%"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-GM"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-06",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "German altLabel 'Rohertragsmarge' resolves to KPI-GM.",
+      "input": { "query_concepts": ["rohertragsmarge"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-GM"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-07",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "German altLabel 'Akquisekosten pro Kunde' resolves to KPI-CAC.",
+      "input": { "query_concepts": ["akquisekosten pro kunde"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-CAC"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-08",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "English hiddenLabel 'cost per cust' resolves to KPI-CAC.",
+      "input": { "query_concepts": ["cost per cust"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-CAC"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-09",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "alpha",
+      "description": "German hiddenLabel 'stornoquote' resolves to KPI-REFUND.",
+      "input": { "query_concepts": ["stornoquote"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-REFUND"],
+      "expected_citations": []
+    },
+    {
+      "id": "SYN-10",
+      "category": "metric_synonym",
+      "operation": "check_answerability",
+      "tenant_id": "beta",
+      "description": "Beta lookup using German altLabel 'Rückerstattungsquote' resolves to KPI-REFUND.",
+      "input": { "query_concepts": ["rückerstattungsquote"] },
+      "expected_outcome": "ANSWER_GROUNDED",
+      "expected_notations": ["KPI-REFUND"],
+      "expected_citations": []
+    }
+  ]
+}

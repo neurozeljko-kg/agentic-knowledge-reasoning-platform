@@ -1,0 +1,19 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?subClass (COUNT(DISTINCT ?rule) AS ?activeRuleCount)
+WHERE {
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    ?subClass rdfs:subClassOf* akrp:PolicyRule .
+  }
+  VALUES ?g {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+  }
+  GRAPH ?g {
+    ?rule a ?subClass ;
+          akrp:hasLifecycleStatus akrp:Status_Active .
+  }
+}
+GROUP BY ?subClass
+ORDER BY DESC(?activeRuleCount) ?subClass

@@ -1,0 +1,429 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix akrp-sh: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl>
+    a owl:Ontology ;
+    rdfs:label "AKRP SHACL Governance Shapes (SH-01 to SH-12)"@en ;
+    rdfs:comment "Closed-world validation shapes enforcing approval gates, PROV-O lineage, deontic precedence, confidence escalation, bi-temporal integrity, gist unit matching, tenant boundaries, steward ownership, SKOS canonical uniqueness, self-approval blocking, and citation completeness."@en ;
+    owl:versionInfo "2.0.0" ;
+    sh:declare [
+        sh:prefix "akrp" ;
+        sh:namespace "https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "gist" ;
+        sh:namespace "https://w3id.org/semanticarts/ns/ontology/gist/"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "prov" ;
+        sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "dcterms" ;
+        sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "skos" ;
+        sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "xsd" ;
+        sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ;
+    ] .
+
+# SH-01: Action Threshold Gate — AgentAction with monetaryImpact > 10000 needs ApprovalEvent + AuthorizedApprover.
+akrp-sh:SH01_ActionThresholdGateShape
+    a sh:NodeShape ;
+    sh:name "SH-01 Action Threshold Gate" ;
+    sh:targetClass akrp:AgentAction ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-01] Action Threshold Gate violation: AgentAction with monetaryImpact > 10000 requires an ApprovalEvent performed by an AuthorizedApprover." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?impact
+            WHERE {
+                $this akrp:monetaryImpact ?impact .
+                FILTER (xsd:decimal(?impact) > 10000)
+                FILTER NOT EXISTS {
+                    $this akrp:hasApprovalEvent ?ev .
+                    ?ev akrp:performedBy ?approver .
+                    ?approver a akrp:AuthorizedApprover .
+                }
+            }
+        """ ;
+    ] .
+
+# SH-02: Mandatory Provenance — AgentClaim requires prov:wasDerivedFrom, prov:generatedAtTime, and >= 1 active KnowledgeItem.
+akrp-sh:SH02_MandatoryProvenanceShape
+    a sh:NodeShape ;
+    sh:name "SH-02 Mandatory Provenance" ;
+    sh:targetClass akrp:AgentClaim , akrp:VerifiedAgentClaim , akrp:UnverifiedAgentClaim ;
+    sh:property [
+        sh:path prov:wasDerivedFrom ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-02] Mandatory Provenance violation: AgentClaim must declare at least one prov:wasDerivedFrom IRI." ;
+    ] ;
+    sh:property [
+        sh:path prov:generatedAtTime ;
+        sh:minCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-02] Mandatory Provenance violation: AgentClaim must declare prov:generatedAtTime (xsd:dateTime)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-02] Mandatory Provenance violation: AgentClaim must reference at least one KnowledgeItem with Status_Active." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS {
+                    $this (akrp:groundedByRule|akrp:groundedByMetric|prov:wasDerivedFrom) ?item .
+                    ?item akrp:hasLifecycleStatus akrp:Status_Active .
+                }
+            }
+        """ ;
+    ] .
+
+# SH-03: No Retired Rule Execution — forbids decisions, actions, or assertions grounded on Retired or Draft rules/metrics.
+akrp-sh:SH03_NoRetiredRuleExecutionShape
+    a sh:NodeShape ;
+    sh:name "SH-03 No Retired Rule Execution" ;
+    sh:targetClass akrp:AgentAction , akrp:AgentClaim , akrp:VerifiedAgentClaim , akrp:UnverifiedAgentClaim , akrp:VerifiedEnterpriseFact , akrp:Assertion ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-03] No Retired Rule Execution violation: Decision, action, or claim must not be grounded on a Draft or Retired KnowledgeItem." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?item ?status
+            WHERE {
+                $this (akrp:groundedByRule|akrp:groundedByMetric|prov:wasDerivedFrom) ?item .
+                ?item akrp:hasLifecycleStatus ?status .
+                FILTER (?status IN (akrp:Status_Retired, akrp:Status_Draft))
+            }
+        """ ;
+    ] .
+
+# SH-04: Deontic Precedence Conflict — TenantConvention cannot override a MandatoryConstraint in same or broader jurisdiction.
+akrp-sh:SH04_DeonticPrecedenceConflictShape
+    a sh:NodeShape ;
+    sh:name "SH-04 Deontic Precedence Conflict" ;
+    sh:targetClass akrp:TenantConvention ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-04] CONFLICT_DEONTIC_OVERRIDE: TenantConvention cannot override a MandatoryConstraint in the same or broader jurisdiction." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?target
+            WHERE {
+                $this akrp:overridesRule ?target ;
+                      akrp:appliesToJurisdiction ?tenantJur .
+                ?target a akrp:MandatoryConstraint ;
+                        akrp:appliesToJurisdiction ?globalJur .
+                FILTER (
+                    ?tenantJur = ?globalJur ||
+                    EXISTS { ?tenantJur skos:broader+ ?globalJur }
+                )
+            }
+        """ ;
+    ] .
+
+# SH-05: Low Confidence Escalation — AgentClaim with confidenceScore < 0.85 must flag requiresHumanReview = true.
+akrp-sh:SH05_LowConfidenceEscalationShape
+    a sh:NodeShape ;
+    sh:name "SH-05 Low Confidence Escalation" ;
+    sh:targetClass akrp:AgentClaim , akrp:VerifiedAgentClaim , akrp:UnverifiedAgentClaim ;
+    sh:property [
+        sh:path akrp:confidenceScore ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 1.0 ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-05] Low Confidence Escalation violation: AgentClaim must carry akrp:confidenceScore (xsd:decimal in [0.0, 1.0])." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-05] Low Confidence Escalation violation: AgentClaim with confidenceScore < 0.85 must set akrp:requiresHumanReview to true." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?score
+            WHERE {
+                $this akrp:confidenceScore ?score .
+                FILTER (xsd:decimal(?score) < 0.85)
+                FILTER NOT EXISTS {
+                    $this akrp:requiresHumanReview "true"^^xsd:boolean .
+                }
+            }
+        """ ;
+    ] .
+
+# SH-06: Bi-Temporal Consistency — validFrom <= validTo, plus retiredAt & validTo on Retired items.
+akrp-sh:SH06_BiTemporalConsistencyShape
+    a sh:NodeShape ;
+    sh:name "SH-06 Bi-Temporal Consistency" ;
+    sh:targetClass akrp:MandatoryConstraint , akrp:AdvisoryGuideline , akrp:TenantConvention , akrp:MetricDefinition , akrp:Procedure ;
+    sh:property [
+        sh:path akrp:validFrom ;
+        sh:minCount 1 ;
+        sh:datatype xsd:date ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-06] Bi-Temporal Consistency violation: Governed item must specify akrp:validFrom (xsd:date)." ;
+    ] ;
+    sh:property [
+        sh:path akrp:recordedAt ;
+        sh:minCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-06] Bi-Temporal Consistency violation: Governed item must specify akrp:recordedAt (xsd:dateTime)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-06] Bi-Temporal Consistency violation: akrp:validFrom must be less than or equal to akrp:validTo." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?from ?to
+            WHERE {
+                $this akrp:validFrom ?from ;
+                      akrp:validTo ?to .
+                FILTER (?from > ?to)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-06] Bi-Temporal Consistency violation: Retired item must record both akrp:validTo and akrp:retiredAt." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this akrp:hasLifecycleStatus akrp:Status_Retired .
+                FILTER (
+                    NOT EXISTS { $this akrp:validTo ?vt . } ||
+                    NOT EXISTS { $this akrp:retiredAt ?rt . }
+                )
+            }
+        """ ;
+    ] .
+
+# SH-07: Metric Unit Integrity — MetricObservation must use an explicit gist:UnitOfMeasure matching expectedUnit.
+akrp-sh:SH07_MetricUnitIntegrityShape
+    a sh:NodeShape ;
+    sh:name "SH-07 Metric Unit Integrity" ;
+    sh:targetClass akrp:MetricObservation ;
+    sh:property [
+        sh:path akrp:observesMetric ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-07] Metric Unit Integrity violation: MetricObservation must reference exactly one MetricDefinition." ;
+    ] ;
+    sh:property [
+        sh:path akrp:hasUnit ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class gist:UnitOfMeasure ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-07] Metric Unit Integrity violation: MetricObservation must declare exactly one gist:UnitOfMeasure via akrp:hasUnit." ;
+    ] ;
+    sh:property [
+        sh:path akrp:numericValue ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-07] Metric Unit Integrity violation: MetricObservation must carry akrp:numericValue (xsd:decimal)." ;
+    ] ;
+    sh:property [
+        sh:path akrp:periodStart ;
+        sh:minCount 1 ;
+        sh:datatype xsd:date ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-07] Metric Unit Integrity violation: MetricObservation must carry akrp:periodStart (xsd:date)." ;
+    ] ;
+    sh:property [
+        sh:path akrp:periodEnd ;
+        sh:minCount 1 ;
+        sh:datatype xsd:date ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-07] Metric Unit Integrity violation: MetricObservation must carry akrp:periodEnd (xsd:date)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-07] Metric Unit Integrity violation: MetricObservation unit does not match expectedUnit of its MetricDefinition." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?unit ?expected
+            WHERE {
+                $this akrp:observesMetric ?metric ;
+                      akrp:hasUnit ?unit .
+                ?metric akrp:expectedUnit ?expected .
+                FILTER (?unit != ?expected)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-07] Metric Unit Integrity violation: MetricObservation periodStart must not be later than periodEnd." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?start ?end
+            WHERE {
+                $this akrp:periodStart ?start ;
+                      akrp:periodEnd ?end .
+                FILTER (?start > ?end)
+            }
+        """ ;
+    ] .
+
+# SH-08: Tenant Boundary Scope — TenantConvention must have exactly one akrp:scopedToTenant URI.
+akrp-sh:SH08_TenantBoundaryScopeShape
+    a sh:NodeShape ;
+    sh:name "SH-08 Tenant Boundary Scope" ;
+    sh:targetClass akrp:TenantConvention ;
+    sh:property [
+        sh:path akrp:scopedToTenant ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-08] Tenant Boundary Scope violation: TenantConvention must declare exactly one akrp:scopedToTenant URI." ;
+    ] .
+
+# SH-09: Steward Ownership — every active KnowledgeItem must declare dcterms:creator and akrp:hasDataSteward.
+akrp-sh:SH09_StewardOwnershipShape
+    a sh:NodeShape ;
+    sh:name "SH-09 Steward Ownership" ;
+    sh:targetClass akrp:MandatoryConstraint , akrp:AdvisoryGuideline , akrp:TenantConvention , akrp:MetricDefinition , akrp:Procedure ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-09] Steward Ownership violation: Active KnowledgeItem must declare both dcterms:creator and akrp:hasDataSteward." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this akrp:hasLifecycleStatus akrp:Status_Active .
+                FILTER (
+                    NOT EXISTS { $this dcterms:creator ?c . } ||
+                    NOT EXISTS { $this akrp:hasDataSteward ?s . }
+                )
+            }
+        """ ;
+    ] .
+
+# SH-10: Unique Canonical SKOS PrefLabel — unique per scheme and language tag (both intra- and inter-concept).
+akrp-sh:SH10_UniqueCanonicalSKOSPrefLabelShape
+    a sh:NodeShape ;
+    sh:name "SH-10 Unique Canonical SKOS PrefLabel" ;
+    sh:targetClass skos:Concept ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-10] Unique Canonical SKOS PrefLabel violation: skos:Concept must belong to at least one ConceptScheme." ;
+    ] ;
+    sh:property [
+        sh:path skos:notation ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-10] Unique Canonical SKOS PrefLabel violation: skos:Concept must carry skos:notation (xsd:string)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-10] Unique Canonical SKOS PrefLabel violation: Concept carries duplicate skos:prefLabel entries for the same language tag." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?l1 ?l2
+            WHERE {
+                $this skos:prefLabel ?l1 , ?l2 .
+                FILTER (LANG(?l1) = LANG(?l2) && STR(?l1) < STR(?l2))
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-10] Unique Canonical SKOS PrefLabel violation: Two distinct concepts in the same scheme share the same skos:prefLabel for the same language tag." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?other ?l1
+            WHERE {
+                $this skos:inScheme ?scheme ;
+                      skos:prefLabel ?l1 .
+                ?other a skos:Concept ;
+                       skos:inScheme ?scheme ;
+                       skos:prefLabel ?l2 .
+                FILTER (
+                    $this != ?other &&
+                    LANG(?l1) = LANG(?l2) &&
+                    LCASE(STR(?l1)) = LCASE(STR(?l2))
+                )
+            }
+        """ ;
+    ] .
+
+# SH-11: Self-Approval Prevention — prov:wasAssociatedWith / akrp:initiatedBy actor cannot equal approver.
+akrp-sh:SH11_SelfApprovalPreventionShape
+    a sh:NodeShape ;
+    sh:name "SH-11 Self-Approval Prevention" ;
+    sh:targetClass akrp:AgentAction ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-11] Self-Approval Prevention violation: Initiating agent (prov:wasAssociatedWith / akrp:initiatedBy) cannot approve its own AgentAction." ;
+        sh:prefixes <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/shacl> ;
+        sh:select """
+            SELECT $this ?actor
+            WHERE {
+                { $this prov:wasAssociatedWith ?actor . }
+                UNION
+                { $this akrp:initiatedBy ?actor . }
+                {
+                    $this akrp:approvedBy ?actor .
+                } UNION {
+                    $this akrp:hasApprovalEvent/akrp:performedBy ?actor .
+                }
+            }
+        """ ;
+    ] .
+
+# SH-12: Citation Span Completeness — every CitationSpan carries sourceDocumentURI and non-empty sectionReference.
+akrp-sh:SH12_CitationSpanCompletenessShape
+    a sh:NodeShape ;
+    sh:name "SH-12 Citation Span Completeness" ;
+    sh:targetClass akrp:CitationSpan ;
+    sh:property [
+        sh:path akrp:sourceDocumentURI ;
+        sh:minCount 1 ;
+        sh:datatype xsd:anyURI ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-12] Citation Span Completeness violation: CitationSpan must include akrp:sourceDocumentURI (xsd:anyURI)." ;
+    ] ;
+    sh:property [
+        sh:path akrp:sectionReference ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:severity sh:Violation ;
+        sh:message "[SH-12] Citation Span Completeness violation: CitationSpan must include a non-empty akrp:sectionReference (xsd:string)." ;
+    ] .

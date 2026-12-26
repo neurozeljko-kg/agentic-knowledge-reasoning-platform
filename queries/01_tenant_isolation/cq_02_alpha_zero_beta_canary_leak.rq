@@ -1,0 +1,18 @@
+# Expected: 0 rows (proves Beta confidential canary clauses never appear inside Alpha's allowed graphs).
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+
+SELECT ?graph ?s ?p ?o
+WHERE {
+  VALUES ?graph {
+    <urn:akrp:graph:global:v2.0>
+    <urn:akrp:graph:tenant:alpha:v1.2>
+  }
+  GRAPH ?graph {
+    ?s ?p ?o .
+    FILTER (
+      CONTAINS(STR(?o), "BETA_CONFIDENTIAL_MA_ESCROW_774") ||
+      CONTAINS(STR(?o), "BETA_SECRET_DISCOUNT_22PCT") ||
+      CONTAINS(STR(?o), "BETA_SECRET_EBITDA_ADJ")
+    )
+  }
+}

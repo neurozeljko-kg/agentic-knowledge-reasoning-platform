@@ -1,0 +1,9 @@
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+akrp:InvConcept_MRRCollision
+    a skos:Concept ;
+    skos:inScheme akrp:MetricConceptScheme ;
+    skos:notation "KPI-MRR-DUP"^^xsd:string ;
+    skos:prefLabel "Monthly Recurring Revenue"@en .

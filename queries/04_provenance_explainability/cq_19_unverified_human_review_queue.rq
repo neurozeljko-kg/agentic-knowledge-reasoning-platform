@@ -1,0 +1,20 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?claim ?label ?confidence ?needsReview ?sourceURI ?section
+WHERE {
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?claim a akrp:UnverifiedAgentClaim ;
+           rdfs:label ?label ;
+           akrp:confidenceScore ?confidence ;
+           akrp:requiresHumanReview ?needsReview ;
+           akrp:hasCitation ?cit .
+    FILTER (xsd:decimal(?confidence) < 0.85 || ?needsReview = true)
+  }
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    ?cit akrp:sourceDocumentURI ?sourceURI ;
+         akrp:sectionReference ?section .
+  }
+}
+ORDER BY ?confidence

@@ -1,0 +1,31 @@
+services:
+  oxigraph:
+    image: ghcr.io/oxigraph/oxigraph:latest
+    container_name: akrp-oxigraph
+    ports:
+      - "7878:7878"
+    volumes:
+      - oxigraph_data:/data
+      - ./data/graphs:/import:ro
+    command: serve --location /data --bind 0.0.0.0:7878
+
+  akrp-api:
+    build: .
+    container_name: akrp-api
+    depends_on:
+      - oxigraph
+    ports:
+      - "8000:8000"
+    environment:
+      - AKRP_STORE_BACKEND=oxigraph
+      - AKRP_OXIGRAPH_URL=http://oxigraph:7878
+      - AKRP_STORE_FILE=/app/data/graphs/enterprise_store.nq
+      - AKRP_SHACL_FILE=/app/rules/shapes.shacl.ttl
+      - AKRP_DMN_FILE=/app/rules/escalation_policy.dmn
+    volumes:
+      - ./data/graphs:/app/data/graphs:ro
+      - ./rules:/app/rules:ro
+      - ./ontology:/app/ontology:ro
+
+volumes:
+  oxigraph_data:

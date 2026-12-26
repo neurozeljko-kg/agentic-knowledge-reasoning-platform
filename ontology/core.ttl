@@ -1,0 +1,678 @@
+@prefix : <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#> .
+
+<https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology> rdf:type owl:Ontology ;
+                                                                               owl:versionIRI <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology/1.0.0> ;
+                                                                               dcterms:created "2026-12-21T00:00:00Z"^^xsd:dateTime ;
+                                                                               dcterms:creator "Željko Popov" ;
+                                                                               dcterms:description "Modular OWL 2 DL core ontology modeling deontic policy rules, multi-tenant scope, AI agent claims and actions, human approvals, conflicts, provenance citations, and n-ary metric observations."@en ;
+                                                                               dcterms:license "https://opensource.org/licenses/MIT" ;
+                                                                               dcterms:title "Agentic Knowledge & Reasoning Platform Core Ontology"@en ;
+                                                                               rdfs:comment "Core schema for keeping AI agents grounded in governed rules, tenant boundaries, provenance, and human sign-off. Intentionally skips industry-specific terms — those live in tenant graphs or extension modules."@en ;
+                                                                               rdfs:label "Agentic Knowledge & Reasoning Platform Core Ontology."@en ;
+                                                                               owl:versionInfo "1.0.0" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://purl.org/dc/terms/created
+dcterms:created rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/creator
+dcterms:creator rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/description
+dcterms:description rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/issued
+dcterms:issued rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/license
+dcterms:license rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/modified
+dcterms:modified rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/source
+dcterms:source rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/title
+dcterms:title rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Datatypes
+#################################################################
+
+###  http://www.w3.org/2001/XMLSchema#date
+xsd:date rdf:type rdfs:Datatype .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#actionForTenant
+akrp:actionForTenant rdf:type owl:ObjectProperty ;
+                     rdfs:domain akrp:AgentAction ;
+                     rdfs:range akrp:Tenant ;
+                     rdfs:comment "Scopes an agent action to one tenant so cross-tenant checks stay deterministic."@en ;
+                     rdfs:label "action for tenant"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#actsUnderRole
+akrp:actsUnderRole rdf:type owl:ObjectProperty ;
+                   rdfs:domain akrp:Actor ;
+                   rdfs:range akrp:ApproverRole ;
+                   rdfs:comment "Assigns an actor to an ApproverRole so permissions travel with roles rather than hardcoded people."@en ;
+                   rdfs:label "acts under role"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#appliesToJurisdiction
+akrp:appliesToJurisdiction rdf:type owl:ObjectProperty ;
+                           rdfs:domain akrp:KnowledgeItem ;
+                           rdfs:range akrp:Jurisdiction ;
+                           rdfs:comment "Limits where a knowledge item takes effect legally or geographically (e.g., EU, DACH, UK, US)."@en ;
+                           rdfs:label "applies to jurisdiction"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#appliesToWorkflow
+akrp:appliesToWorkflow rdf:type owl:ObjectProperty ;
+                       rdfs:domain akrp:PolicyRule ;
+                       rdfs:range akrp:WorkflowContext ;
+                       rdfs:comment "Keeps a rule from firing outside the workflow it was written for."@en ;
+                       rdfs:label "applies to workflow"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#approvedBy
+akrp:approvedBy rdf:type owl:ObjectProperty ,
+                         owl:IrreflexiveProperty ;
+                rdfs:domain akrp:AgentAction ;
+                rdfs:range akrp:AuthorizedApprover ;
+                rdfs:comment "Direct shortcut to the accountable human approver on an action. Marked irreflexive to block self-approval in OWL too; real-world initiator-equals-approver checks are enforced via SH-11."@en ;
+                rdfs:label "approved by"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#conflictsWith
+akrp:conflictsWith rdf:type owl:ObjectProperty ,
+                            owl:SymmetricProperty ,
+                            owl:IrreflexiveProperty ;
+                   rdfs:domain akrp:PolicyRule ;
+                   rdfs:range akrp:PolicyRule ;
+                   rdfs:comment "Marks two policy rules as mutually contradictory. Symmetric because conflict goes both ways, irreflexive because a rule doesn't conflict with itself."@en ;
+                   rdfs:label "conflicts with"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#delegatesAuthorityTo
+akrp:delegatesAuthorityTo rdf:type owl:ObjectProperty ,
+                                   owl:AsymmetricProperty ,
+                                   owl:IrreflexiveProperty ;
+                          rdfs:domain akrp:ApproverRole ;
+                          rdfs:range akrp:ApproverRole ;
+                          rdfs:comment "Models one-way authority delegation between roles. Asymmetric and irreflexive to stop delegation loops."@en ;
+                          rdfs:label "delegates authority to"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#derivedFromEvidence
+akrp:derivedFromEvidence rdf:type owl:ObjectProperty ;
+                         rdfs:domain akrp:Assertion ;
+                         rdfs:range akrp:KnowledgeItem ;
+                         rdfs:comment "Links an assertion to any governed KnowledgeItem used as supporting evidence during evaluation."@en ;
+                         rdfs:label "derived from evidence"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#expectedUnit
+akrp:expectedUnit rdf:type owl:ObjectProperty ;
+                  rdfs:domain akrp:MetricDefinition ;
+                  rdfs:range akrp:UnitOfMeasure ;
+                  rdfs:comment "Contract unit declared on a MetricDefinition. SH-07 compares every MetricObservation's hasUnit against this value."@en ;
+                  rdfs:label "expected unit"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#groundedByMetric
+akrp:groundedByMetric rdf:type owl:ObjectProperty ;
+                      rdfs:domain akrp:Assertion ;
+                      rdfs:range akrp:MetricDefinition ;
+                      rdfs:comment "Connects a fact or agent claim to the MetricDefinition whose formula produced the number."@en ;
+                      rdfs:label "grounded by metric"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#groundedByRule
+akrp:groundedByRule rdf:type owl:ObjectProperty ;
+                    rdfs:domain akrp:Assertion ;
+                    rdfs:range akrp:PolicyRule ;
+                    rdfs:comment "Connects a fact or agent claim to the PolicyRule that justifies it."@en ;
+                    rdfs:label "grounded by rule"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasApprovalEvent
+akrp:hasApprovalEvent rdf:type owl:ObjectProperty ;
+                      rdfs:domain akrp:AgentAction ;
+                      rdfs:range akrp:ApprovalEvent ;
+                      rdfs:comment "Links an AgentAction to its discrete human sign-off event(s) instead of flattening approval into a boolean flag."@en ;
+                      rdfs:label "has approval event"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasCanonicalConcept
+akrp:hasCanonicalConcept rdf:type owl:ObjectProperty ;
+                         rdfs:domain akrp:KnowledgeItem ;
+                         rdfs:range skos:Concept ;
+                         rdfs:comment "Links an enterprise knowledge item to its controlled SKOS concept so synonyms resolve to one meaning instead of messy owl:sameAs links."@en ;
+                         rdfs:label "has canonical concept"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasCitation
+akrp:hasCitation rdf:type owl:ObjectProperty ;
+                 rdfs:domain akrp:Assertion ;
+                 rdfs:range akrp:CitationSpan ;
+                 rdfs:comment "Points an assertion to the exact document section (CitationSpan) backing it up."@en ;
+                 rdfs:label "has citation"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasDataSteward
+akrp:hasDataSteward rdf:type owl:ObjectProperty ;
+                    rdfs:domain akrp:KnowledgeItem ;
+                    rdfs:range akrp:DataSteward ;
+                    rdfs:comment "Names the person accountable for keeping this item accurate and retiring it when it goes stale."@en ;
+                    rdfs:label "has data steward"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasEffectiveAuthority
+akrp:hasEffectiveAuthority rdf:type owl:ObjectProperty ;
+                           rdfs:domain akrp:Actor ;
+                           rdfs:range akrp:ApproverRole ;
+                           owl:propertyChainAxiom ( akrp:actsUnderRole
+                                                    akrp:delegatesAuthorityTo
+                                                  ) ;
+                           rdfs:comment "Derived role authority inferred by chaining actsUnderRole with delegatesAuthorityTo. Lets the reasoner compute delegated rights without extra scripts."@en ;
+                           rdfs:label "has effective authority"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasLifecycleStatus
+akrp:hasLifecycleStatus rdf:type owl:ObjectProperty ;
+                        rdfs:domain akrp:KnowledgeItem ;
+                        rdfs:range akrp:LifecycleStatus ;
+                        rdfs:comment "Tracks whether a knowledge item is Draft, Active, UnderReview, or Retired. Only Active items should ground live decisions."@en ;
+                        rdfs:label "has lifecycle status"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasUnit
+akrp:hasUnit rdf:type owl:ObjectProperty ;
+             rdfs:domain akrp:MetricObservation ;
+             rdfs:range akrp:UnitOfMeasure ;
+             rdfs:comment "Unit attached to the recorded measurement so raw numbers never get compared across mismatched units."@en ;
+             rdfs:label "has unit"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#initiatedBy
+akrp:initiatedBy rdf:type owl:ObjectProperty ;
+                 rdfs:domain akrp:AgentAction ;
+                 rdfs:range akrp:AIAgent ;
+                 rdfs:comment "Identifies which software agent proposed or kicked off the action."@en ;
+                 rdfs:label "initiated by"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#involvesRule
+akrp:involvesRule rdf:type owl:ObjectProperty ;
+                  rdfs:domain akrp:ConflictRecord ;
+                  rdfs:range akrp:PolicyRule ;
+                  rdfs:comment "Attaches each clashing PolicyRule to a ConflictRecord so conflicts stay queryable as first-class objects."@en ;
+                  rdfs:label "involves rule"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#observesMetric
+akrp:observesMetric rdf:type owl:ObjectProperty ;
+                    rdfs:domain akrp:MetricObservation ;
+                    rdfs:range akrp:MetricDefinition ;
+                    rdfs:comment "Ties a concrete measured data point back to its canonical KPI definition."@en ;
+                    rdfs:label "observes metric"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#overridesRule
+akrp:overridesRule rdf:type owl:ObjectProperty ,
+                            owl:AsymmetricProperty ,
+                            owl:IrreflexiveProperty ;
+                   rdfs:domain akrp:PolicyRule ;
+                   rdfs:range akrp:PolicyRule ;
+                   rdfs:comment "States that one rule claims precedence over another. Asymmetric and irreflexive so a rule can't beat itself or form A-overrides-B-overrides-A loops."@en ;
+                   rdfs:label "overrides rule"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#performedBy
+akrp:performedBy rdf:type owl:ObjectProperty ;
+                 rdfs:domain akrp:ApprovalEvent ;
+                 rdfs:range akrp:AuthorizedApprover ;
+                 rdfs:comment "Records which AuthorizedApprover actually signed off the ApprovalEvent."@en ;
+                 rdfs:label "performed by"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#scopedToTenant
+akrp:scopedToTenant rdf:type owl:ObjectProperty ;
+                    rdfs:domain akrp:KnowledgeItem ;
+                    rdfs:range akrp:Tenant ;
+                    rdfs:comment "Pins a rule, metric, or procedure to one specific tenant. Global items intentionally leave this unset."@en ;
+                    rdfs:label "scoped to tenant"@en .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#actionCurrency
+akrp:actionCurrency rdf:type owl:DatatypeProperty ;
+                    rdfs:domain akrp:AgentAction ;
+                    rdfs:range xsd:string ;
+                    rdfs:comment "ISO 4217 currency code (e.g., EUR, USD) for the action's monetaryImpact."@en ;
+                    rdfs:label "action currency"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#actionType
+akrp:actionType rdf:type owl:DatatypeProperty ;
+                rdfs:domain akrp:AgentAction ;
+                rdfs:range xsd:string ;
+                rdfs:comment "Short operational category such as refund, contract_update, or policy_exception."@en ;
+                rdfs:label "action type"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#approvalTimestamp
+akrp:approvalTimestamp rdf:type owl:DatatypeProperty ;
+                       rdfs:domain akrp:ApprovalEvent ;
+                       rdfs:range xsd:dateTime ;
+                       rdfs:comment "Exact time the human approver signed off the ApprovalEvent."@en ;
+                       rdfs:label "approval timestamp"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#confidenceScore
+akrp:confidenceScore rdf:type owl:DatatypeProperty ;
+                     rdfs:domain akrp:AgentClaim ;
+                     rdfs:range xsd:decimal ;
+                     rdfs:comment "Normalized score between 0.0 and 1.0 backing an agent's claim. Claims under 0.85 must escalate (SH-05)."@en ;
+                     rdfs:label "confidence score" .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#conflictReason
+akrp:conflictReason rdf:type owl:DatatypeProperty ;
+                    rdfs:domain akrp:ConflictRecord ;
+                    rdfs:range xsd:string ;
+                    rdfs:comment "Short explanation of why the linked rules clash (e.g., local override of binding EU limit)."@en ;
+                    rdfs:label "conflict reason"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#hasGeneratedAt
+akrp:hasGeneratedAt rdf:type owl:DatatypeProperty ;
+                    rdfs:domain akrp:Assertion ;
+                    rdfs:range xsd:dateTime ;
+                    rdfs:comment "Timestamp of when the assertion was produced by a system or agent."@en ;
+                    rdfs:label "has generated at"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#metricFormula
+akrp:metricFormula rdf:type owl:DatatypeProperty ;
+                   rdfs:domain akrp:MetricDefinition ;
+                   rdfs:range xsd:string ;
+                   rdfs:comment "Explicit business calculation expression so two agents never interpret the same KPI differently."@en ;
+                   rdfs:label "metric formula"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#monetaryImpact
+akrp:monetaryImpact rdf:type owl:DatatypeProperty ;
+                    rdfs:domain akrp:AgentAction ;
+                    rdfs:range xsd:decimal ;
+                    rdfs:comment "Numeric financial impact of a proposed action. Values over 10000 require human approval under SH-01."@en ;
+                    rdfs:label "monetary impact"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#numericValue
+akrp:numericValue rdf:type owl:DatatypeProperty ;
+                  rdfs:domain akrp:MetricObservation ;
+                  rdfs:range xsd:decimal ;
+                  rdfs:comment "Observed scalar number captured by a MetricObservation."@en ;
+                  rdfs:label "numeric value"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#periodEnd
+akrp:periodEnd rdf:type owl:DatatypeProperty ;
+               rdfs:domain akrp:MetricObservation ;
+               rdfs:range xsd:date ;
+               rdfs:comment "Last date covered by a MetricObservation."@en ;
+               rdfs:label "period end"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#periodStart
+akrp:periodStart rdf:type owl:DatatypeProperty ;
+                 rdfs:domain akrp:MetricObservation ;
+                 rdfs:range xsd:date ;
+                 rdfs:comment "First date covered by a MetricObservation."@en ;
+                 rdfs:label "period start"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#recordedAt
+akrp:recordedAt rdf:type owl:DatatypeProperty ;
+                rdfs:domain akrp:KnowledgeItem ;
+                rdfs:range xsd:dateTime ;
+                rdfs:comment "Transaction-time timestamp of when this knowledge item was stored — pairs with validFrom/validTo for bitemporal audits."@en ;
+                rdfs:label "recorded at"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#requiresHumanReview
+akrp:requiresHumanReview rdf:type owl:DatatypeProperty ;
+                         rdfs:domain akrp:Assertion ;
+                         rdfs:range xsd:boolean ;
+                         rdfs:comment "Flag signaling that a human must inspect this assertion before any downstream action runs."@en ;
+                         rdfs:label "requires human review"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#resolutionOutcome
+akrp:resolutionOutcome rdf:type owl:DatatypeProperty ;
+                       rdfs:domain akrp:ConflictRecord ;
+                       rdfs:range xsd:string ;
+                       rdfs:comment "Recorded disposition once triaged (e.g., CONFLICT_DETECTED, ESCALATED, RESOLVED_BY_STEWARD)."@en ;
+                       rdfs:label "resolution outcome"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#retiredAt
+akrp:retiredAt rdf:type owl:DatatypeProperty ;
+               rdfs:domain akrp:KnowledgeItem ;
+               rdfs:range xsd:dateTime ;
+               rdfs:comment "Timestamp when the item was deprecated or moved out of active evaluation."@en ;
+               rdfs:label "retired at"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ruleId
+akrp:ruleId rdf:type owl:DatatypeProperty ;
+            rdfs:domain akrp:PolicyRule ;
+            rdfs:range xsd:string ;
+            rdfs:comment "Stable human-readable code (e.g., POL-EU-001) used in logs, DMN results, and audit reports."@en ;
+            rdfs:label "rule ID"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ruleText
+akrp:ruleText rdf:type owl:DatatypeProperty ;
+              rdfs:domain akrp:PolicyRule ;
+              rdfs:range xsd:string ;
+              rdfs:comment "Plain-language statement of the rule as curators read and agents cite it."@en ;
+              rdfs:label "rule text"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#sectionReference
+akrp:sectionReference rdf:type owl:DatatypeProperty ;
+                      rdfs:domain akrp:CitationSpan ;
+                      rdfs:range xsd:string ;
+                      rdfs:comment "Clause, page, or section pointer inside the source document (e.g., Section 4.2, Art. 12)."@en ;
+                      rdfs:label "section reference"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#sourceDocumentURI
+akrp:sourceDocumentURI rdf:type owl:DatatypeProperty ;
+                       rdfs:domain akrp:CitationSpan ;
+                       rdfs:range xsd:anyURI ;
+                       rdfs:comment "Canonical link or URN pointing to the source document behind a CitationSpan."@en ;
+                       rdfs:label "source document URI"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#validFrom
+akrp:validFrom rdf:type owl:DatatypeProperty ;
+               rdfs:domain akrp:KnowledgeItem ;
+               rdfs:range xsd:date ;
+               rdfs:comment "Valid-time start date when this item becomes applicable in the real world."@en ;
+               rdfs:label "valid from"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#validTo
+akrp:validTo rdf:type owl:DatatypeProperty ;
+             rdfs:domain akrp:KnowledgeItem ;
+             rdfs:range xsd:date ;
+             rdfs:comment "Optional valid-time end date. Checked by SH-06 so validFrom never falls after validTo."@en ;
+             rdfs:label "valid to"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#versionString
+akrp:versionString rdf:type owl:DatatypeProperty ;
+                   rdfs:domain akrp:KnowledgeItem ;
+                   rdfs:range xsd:string ;
+                   rdfs:comment "Semantic version label (e.g., 1.2.0) attached to a governed knowledge item."@en ;
+                   rdfs:label "version string"@en .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#Concept
+skos:Concept rdf:type owl:Class .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#AIAgent
+akrp:AIAgent rdf:type owl:Class ;
+             rdfs:subClassOf akrp:Actor ;
+             owl:disjointWith akrp:HumanAgent ;
+             rdfs:comment "An LLM-based or automated software agent calling tools against this platform. Never treated as an accountable human approver."@en ;
+             rdfs:label "AI Agent"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Actor
+akrp:Actor rdf:type owl:Class ;
+           rdfs:comment "Anyone or anything that owns knowledge, proposes actions, or gives approvals, either a person or a software agent."@en ;
+           rdfs:label "Actor"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#AdvisoryGuideline
+akrp:AdvisoryGuideline rdf:type owl:Class ;
+                       rdfs:subClassOf akrp:PolicyRule ;
+                       rdfs:comment "Recommended practice, not a hard block. If it clashes with another rule, flag it for a human rather than rejecting the workflow outright."@en ;
+                       rdfs:label "Advisory Guideline"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#AgentAction
+akrp:AgentAction rdf:type owl:Class ;
+                 rdfs:comment "A concrete action an AI agent proposes or executes (e.g., issuing a refund or updating a record). Modeled as an object so SHACL can gate it before anything runs."@en ;
+                 rdfs:label "Agent Action"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#AgentClaim
+akrp:AgentClaim rdf:type owl:Class ;
+                rdfs:subClassOf akrp:Assertion ;
+                rdfs:comment "Something an AI agent asserts or recommends. Never assumed true on its own. It stays separate from primary facts until checked against rules and sources."@en ;
+                rdfs:label "Agent Claim"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ApprovalEvent
+akrp:ApprovalEvent rdf:type owl:Class ;
+                   rdfs:comment "A recorded human sign-off for one specific AgentAction. Separated from the action itself so we keep the full history of who approved what and when."@en ;
+                   rdfs:label "Approval Event"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ApproverRole
+akrp:ApproverRole rdf:type owl:Class ;
+                  rdfs:comment "Organizational role (e.g., Finance Lead, Legal Counsel) used to route and delegate approval rights without hardcoding individual names into rules."@en ;
+                  rdfs:label "Approver Role"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Assertion
+akrp:Assertion rdf:type owl:Class ;
+               rdfs:comment "A dated claim or statement tied to a source, whether from a trusted system or an AI agent. Always carries provenance so we can audit why it was accepted or rejected."@en ;
+               rdfs:label "Assertion"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#AuthorizedApprover
+akrp:AuthorizedApprover rdf:type owl:Class ;
+                        rdfs:subClassOf akrp:HumanAgent ;
+                        rdfs:comment "A person allowed to approve high-impact agent actions. Intentionally not disjoint with DataSteward. In real teams, one person often wears both hats."@en ;
+                        rdfs:label "Authorized Approver"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#CitationSpan
+akrp:CitationSpan rdf:type owl:Class ;
+                  rdfs:comment "Pointer to the exact document and section backing a rule or claim. Document-level links aren't enough when auditors ask which clause applied."@en ;
+                  rdfs:label "Citation Span"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#ConflictRecord
+akrp:ConflictRecord rdf:type owl:Class ;
+                    rdfs:comment "An explicit record created when two or more applicable rules clash. Lets the platform surface disagreement instead of letting an LLM silently pick one."@en ;
+                    rdfs:label "Conflict Record"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#DataSteward
+akrp:DataSteward rdf:type owl:Class ;
+                 rdfs:subClassOf akrp:HumanAgent ;
+                 rdfs:comment "Person responsible for keeping a knowledge item accurate, current, and retired once obsolete. Can also be an AuthorizedApprover."@en ;
+                 rdfs:label "Data Steward"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#HumanAgent
+akrp:HumanAgent rdf:type owl:Class ;
+                rdfs:subClassOf akrp:Actor ;
+                rdfs:comment "A real person who can be held accountable for data quality, sign-off, or risk."@en ;
+                rdfs:label "Human Agent"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Jurisdiction
+akrp:Jurisdiction rdf:type owl:Class ;
+                  rdfs:comment "Legal or geographic scope where a rule applies (e.g., EU, DACH, UK, US). Usually backed by SKOS concepts for hierarchy and labels."@en ;
+                  rdfs:label "Jurisdiction"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#KnowledgeItem
+akrp:KnowledgeItem rdf:type owl:Class ;
+                   rdfs:comment "Anything we version, assign an owner to, and reuse across workflows: policies, KPI definitions, or procedures. Not a runtime event or an agent's output."@en ;
+                   rdfs:label "Knowledge Item"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#LifecycleStatus
+akrp:LifecycleStatus rdf:type owl:Class ;
+                     rdfs:comment "Where a knowledge item sits in its lifecycle (Draft, Active, UnderReview, Retired). Only Active items may ground live decisions."@en ;
+                     rdfs:label "Lifecycle Status"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#MandatoryConstraint
+akrp:MandatoryConstraint rdf:type owl:Class ;
+                         rdfs:subClassOf akrp:PolicyRule ;
+                         rdfs:comment "Binding rule from law, regulation, or company-wide policy. Local tenant conventions cannot override it; trying to do so raises a conflict instead of silently winning."@en ;
+                         rdfs:label "Mandatory Constraint"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#MetricDefinition
+akrp:MetricDefinition rdf:type owl:Class ;
+                      rdfs:subClassOf akrp:KnowledgeItem ;
+                      rdfs:comment "Canonical definition of a KPI: what it measures, the formula, and which unit it expects. Keeps meaning separate from actual monthly or quarterly numbers (see MetricObservation)."@en ;
+                      rdfs:label "Metric Definition"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#MetricObservation
+akrp:MetricObservation rdf:type owl:Class ;
+                       rdfs:subClassOf [ rdf:type owl:Restriction ;
+                                         owl:onProperty akrp:observesMetric ;
+                                         owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                         owl:onClass akrp:MetricDefinition
+                                       ] ;
+                       rdfs:comment "One measured value of a metric for a specific period, unit, and source. Split from MetricDefinition so the formula isn't duplicated on every data point."@en ;
+                       rdfs:label "Metric Observation"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#PolicyRule
+akrp:PolicyRule rdf:type owl:Class ;
+                rdfs:subClassOf akrp:KnowledgeItem ;
+                rdfs:comment "A rule stating what must, should, or is locally preferred in a given context. Unlike a Procedure, it expresses a norm or limit rather than step-by-step instructions."@en ;
+                rdfs:label "Policy Rule"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Procedure
+akrp:Procedure rdf:type owl:Class ;
+               rdfs:subClassOf akrp:KnowledgeItem ;
+               rdfs:comment "Step-by-step operational instructions, such as handling an escalation or signing off an exception. Tells you how to run a process, not what values are allowed."@en ;
+               rdfs:label "Procedure"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#Tenant
+akrp:Tenant rdf:type owl:Class ;
+            rdfs:comment "One isolated customer or business unit boundary. Tenant-specific rules and claims stay scoped to a single tenant."@en ;
+            rdfs:label "Tenant"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#TenantConvention
+akrp:TenantConvention rdf:type owl:Class ;
+                      rdfs:subClassOf akrp:PolicyRule ;
+                      rdfs:comment "A customer-specific preference or threshold living only inside that tenant's named graph. Must never leak into another tenant's evaluation."@en ;
+                      rdfs:label "Tenant Convention"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#UnitOfMeasure
+akrp:UnitOfMeasure rdf:type owl:Class ;
+                   rdfs:comment "Standard unit attached to a measurement (EUR, USD, percent, count). Prevents comparing raw numbers that carry mismatched units."@en ;
+                   rdfs:label "Unit of Measure"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#UnverifiedAgentClaim
+akrp:UnverifiedAgentClaim rdf:type owl:Class ;
+                          rdfs:subClassOf akrp:AgentClaim ;
+                          owl:disjointWith akrp:VerifiedEnterpriseFact ;
+                          rdfs:comment "An AgentClaim missing evidence, grounded in stale rules, or below the confidence threshold. Cannot drive automated actions without human review."@en ;
+                          rdfs:label "Unverified Agent Claim"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#VerifiedAgentClaim
+akrp:VerifiedAgentClaim rdf:type owl:Class ;
+                        rdfs:subClassOf akrp:AgentClaim ;
+                        rdfs:comment "An AgentClaim that passed provenance, freshness, and confidence checks. Kept tagged as agent-derived so auditors can trace model outputs separately."@en ;
+                        rdfs:label "Verified Agent Claim"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#VerifiedEnterpriseFact
+akrp:VerifiedEnterpriseFact rdf:type owl:Class ;
+                            rdfs:subClassOf akrp:Assertion ;
+                            rdfs:comment "A statement pulled from a system of record or signed off by a steward. Treated as ground truth until retired or superseded."@en ;
+                            rdfs:label "Verified Enterprise Fact"@en .
+
+
+###  https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#WorkflowContext
+akrp:WorkflowContext rdf:type owl:Class ;
+                     rdfs:comment "The business workflow being evaluated (e.g., refund approval, contract review). Keeps rules written for one workflow from firing in another."@en ;
+                     rdfs:label "Workflow Context"@en .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( akrp:Actor
+                akrp:AgentAction
+                akrp:ApprovalEvent
+                akrp:CitationSpan
+                akrp:ConflictRecord
+                akrp:KnowledgeItem
+                akrp:MetricObservation
+                akrp:Tenant
+                akrp:WorkflowContext
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( akrp:AdvisoryGuideline
+                akrp:MandatoryConstraint
+                akrp:TenantConvention
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

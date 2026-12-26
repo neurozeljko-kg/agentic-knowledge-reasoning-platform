@@ -1,0 +1,20 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+
+SELECT ?tenantRuleId ?globalRuleId ?outcome ?reason
+WHERE {
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?tenantRule a akrp:TenantConvention ;
+                akrp:ruleId ?tenantRuleId ;
+                akrp:conflictsWith ?globalRule .
+    ?conflict a akrp:ConflictRecord ;
+              akrp:involvesRule ?tenantRule ;
+              akrp:involvesRule ?globalRule ;
+              akrp:resolutionOutcome ?outcome ;
+              akrp:conflictReason ?reason .
+  }
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    ?globalRule a akrp:MandatoryConstraint ;
+                akrp:ruleId ?globalRuleId .
+  }
+}
+ORDER BY ?tenantRuleId

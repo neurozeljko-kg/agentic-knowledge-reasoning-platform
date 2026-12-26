@@ -1,0 +1,19 @@
+PREFIX akrp: <https://neurozeljko.github.io/agentic-knowledge-reasoning-platform/ontology#>
+
+SELECT ?concept ?globalMetric ?globalFormula ?tenantMetric ?tenantFormula
+WHERE {
+  GRAPH <urn:akrp:graph:global:v2.0> {
+    ?globalMetric a akrp:MetricDefinition ;
+                  akrp:hasCanonicalConcept ?concept ;
+                  akrp:metricFormula ?globalFormula ;
+                  akrp:hasLifecycleStatus akrp:Status_Active .
+  }
+  GRAPH <urn:akrp:graph:tenant:alpha:v1.2> {
+    ?tenantMetric a akrp:MetricDefinition ;
+                  akrp:hasCanonicalConcept ?concept ;
+                  akrp:metricFormula ?tenantFormula ;
+                  akrp:hasLifecycleStatus akrp:Status_Active .
+  }
+  FILTER (?globalFormula != ?tenantFormula)
+}
+ORDER BY ?concept
